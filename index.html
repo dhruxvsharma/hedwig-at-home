@@ -7,8 +7,7 @@
     <meta name="description" content="An open-source React invite button with an owl on it. Press it and the owl seals the letter, flies off with it, and comes back with the answer." />
     <meta name="author" content="Dhruv Sharma" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0d0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#14100f" />
     <link rel="author" href="https://dhruxv.framer.website/" />
     <link rel="me" href="https://github.com/dhruxvsharma" />
     <link rel="me" href="https://x.com/dhruxvsharma" />
@@ -42,6 +41,15 @@
       try {
         if ((localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark") document.documentElement.classList.add("dark");
       } catch {}
+      // It opens on the owls, unless you've asked for the pigeons or sent the owls off in this tab. The bare sheets have neither.
+      {
+        const query = new URLSearchParams(location.search);
+        let sent = false;
+        try {
+          sent = sessionStorage.getItem("hedwig-at-home:mischief") === "no";
+        } catch {}
+        if (!query.has("tune") && !query.has("stills") && (query.has("owls") || (!query.has("pigeons") && !sent))) document.documentElement.classList.add("owls");
+      }
     </script>
   </head>
   <body>

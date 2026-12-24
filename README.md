@@ -124,7 +124,7 @@ Any other `<button>` attributes are passed through to the button.
 
 ## The page it lives on
 
-The demo page has two modes, and a switch in the navbar to go between them. One is a plain page with the pigeons. The other has the owls, a string of lights, falling snow, a diary that writes back, spells you draw with the pointer, and 27 things to find.
+The demo page has two modes, and a switch in the navbar to go between them. It opens on the owls, with a string of lights, falling snow, a diary that writes back, spells you draw with the pointer, and 27 things to find. The other mode is a plain page with the pigeons.
 
 ```bash
 pnpm install
@@ -133,8 +133,8 @@ pnpm dev
 
 | Open | For |
 | --- | --- |
-| `/` | the pigeons |
-| `/?owls` | the owls |
+| `/` | the owls |
+| `/?pigeons` | the pigeons |
 | `/?tune` | a bare sheet of all five papers, with buttons to set the status by hand |
 | `/?stills` | every bird, standing still |
 

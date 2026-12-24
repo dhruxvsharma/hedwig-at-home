@@ -4,16 +4,12 @@ import { fetchMap, fold } from "./fold";
 
 const KEEP = "hedwig-at-home:mischief";
 
-/** Whether it's the owls' night. Remembered, and `?owls` opens straight on to it. */
+/**
+ * Whether it's the owls' night. It always is when you turn up, unless you came for the pigeons with `?pigeons`. If you send the
+ * owls off they stay off in this tab, and they're back the next time you visit. index.html decides, before anything's drawn.
+ */
 export function useMischief() {
-  const [on, setOn] = useState(() => {
-    if (new URLSearchParams(location.search).has("owls")) return true;
-    try {
-      return localStorage.getItem(KEEP) === "yes";
-    } catch {
-      return false;
-    }
-  });
+  const [on, setOn] = useState(() => document.documentElement.classList.contains("owls"));
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("owls", on);
   }, [on]);
@@ -24,11 +20,11 @@ export function useMischief() {
   }, []);
   const swear = useCallback((to: boolean, from: Element | null = null) => {
     try {
-      localStorage.setItem(KEEP, to ? "yes" : "no");
+      sessionStorage.setItem(KEEP, to ? "yes" : "no");
     } catch {
       // private windows forget; that's fine
     }
-    if (location.search.includes("owls")) history.replaceState(null, "", location.pathname);
+    if (/owls|pigeons/.test(location.search)) history.replaceState(null, "", location.pathname);
     const turn = () => {
       flushSync(() => setOn(to));
       window.scrollTo({ top: 0, behavior: "instant" });
