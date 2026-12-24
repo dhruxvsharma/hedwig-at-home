@@ -1,4 +1,4 @@
-import { drawBird, PLUMAGE, REST } from "./hedwig-at-home-bird";
+import { drawBird, PLUMAGE, REST, settledIn } from "./hedwig-at-home-bird";
 
 /* ------------------------------------------------------------------------------------ */
 /* The letter. Every sheet of it is made the way a stationer would make it, only quicker:  */
@@ -34,6 +34,8 @@ export interface Stationery {
   gold?: boolean;
   /** Wax with metal in it, 0 to 1. */
   metal?: number;
+  /** From a school. A particular sort of school. */
+  school?: boolean;
   /** How coarse the paper is, 0 to 1. */
   tooth: number;
   wax: string;
@@ -57,6 +59,12 @@ export const STATIONERY = {
     weave: "laid", tone: "#7a4a1e",
     paper: "#d8bf98", card: "#f4e9d3", ink: "#3b2417", address: "#33200f", foil: false, border: "ink", flap: "curve", tooth: 0.95,
     wax: "#5a0f1e", gilt: true, lining: "coast", stamps: ["#7d3527", "#5f6b4c"], mark: "#3a2620",
+  },
+  /** Yellowish parchment, addressed in emerald green. You'd know it anywhere. */
+  school: {
+    weave: "laid", tone: "#8a5a22", school: true,
+    paper: "#e8d2a6", card: "#f6ead0", ink: "#0e4a30", address: "#07502f", foil: false, border: "ink", flap: "point", tooth: 1.1,
+    wax: "#6d0f1a", gilt: true, lining: "moon", stamps: ["#7a2230", "#2f5a48"], mark: "#3a2620",
   },
   /** Cornflower blue, cream wax, and a field of bluebells at first light. */
   bluebell: {
@@ -225,6 +233,15 @@ const fbm = (x: number, y: number, n = 4) => {
 type C = CanvasRenderingContext2D;
 
 /** A sheet being made: a colour, and a height at every point. */
+/** A canvas, wherever this is being done. */
+const blankCanvas = (w: number, h: number) => {
+  if (typeof document === "undefined") return new OffscreenCanvas(w, h) as unknown as HTMLCanvasElement;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+};
+
 class Sheet {
   readonly w: number;
   readonly h: number;
@@ -247,9 +264,7 @@ class Sheet {
   }
   /** Something to draw on, with the origin at the middle of the sheet's top edge. */
   page(): C {
-    const c = document.createElement("canvas");
-    c.width = this.w;
-    c.height = this.h;
+    const c = blankCanvas(this.w, this.h);
     const x = c.getContext("2d", { willReadFrequently: true })!;
     x.setTransform(this.s, 0, 0, this.s, (this.wide / 2 + M) * this.s, M * this.s);
     x.lineCap = x.lineJoin = "round";
@@ -578,6 +593,38 @@ function dove(c: C, x: number, y: number, size: number) {
   c.fill(new Path2D(DOVE));
   c.restore();
 }
+/** The school crest: four quarters that don't get on, and an H in the middle. For home. */
+function shield(c: C, x: number, y: number, size: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(size / 24, size / 24);
+  const edge = new Path2D("M-9 -10.6 Q-4.6 -8.8 0 -11.6 Q4.6 -8.8 9 -10.6 L9.6 -1 C9.6 5.6 5 9.6 0 12.4 C-5 9.6 -9.6 5.6 -9.6 -1 Z");
+  c.lineWidth = 1.1;
+  c.lineJoin = "round";
+  c.stroke(edge);
+  c.save();
+  c.scale(0.84, 0.84);
+  c.clip(edge);
+  c.fillRect(-12, -14, 11.6, 13.4);
+  c.fillRect(0.4, 0.2, 12, 14);
+  // Something in the other two, so they don't feel left out.
+  for (let i = 0; i < 4; i++) {
+    c.fillRect(1.4, -11.6 + i * 2.7, 10, 0.8);
+    c.fillRect(-11.4, 1.6 + i * 2.7, 10, 0.8);
+  }
+  c.restore();
+  c.globalCompositeOperation = "destination-out";
+  c.beginPath();
+  c.arc(0, -0.6, 5.7, 0, 7);
+  c.fill();
+  c.globalCompositeOperation = "source-over";
+  c.lineWidth = 0.8;
+  c.beginPath();
+  c.arc(0, -0.6, 4.9, 0, 7);
+  c.stroke();
+  c.fill(new Path2D("M-3.2 -4 L-0.5 -4 L-0.5 -3.4 L-1.1 -3.1 L-1.1 -1.1 L1.1 -1.1 L1.1 -3.1 L0.5 -3.4 L0.5 -4 L3.2 -4 L3.2 -3.4 L2.6 -3.1 L2.6 1.9 L3.2 2.2 L3.2 2.8 L0.5 2.8 L0.5 2.2 L1.1 1.9 L1.1 -0.1 L-1.1 -0.1 L-1.1 1.9 L-0.5 2.2 L-0.5 2.8 L-3.2 2.8 L-3.2 2.2 L-2.6 1.9 L-2.6 -3.1 L-3.2 -3.4 Z"));
+  c.restore();
+}
 function wreath(c: C, x: number, y: number, r: number) {
   for (const side of [1, -1] as const)
     for (let i = 0; i < 10; i++) {
@@ -889,19 +936,19 @@ function dress(sheet: Sheet, kit: Stationery, art: (c: C, part: Part) => void, b
   if (kit.border === "foil") sheet.iron(m);
   sheet.press(m, -0.42, 0.22);
   if (kit.border === "foil") sheet.gild(m);
-  else sheet.print(m, kit.address, 0.9);
+  else sheet.print(m, kit.school ? "#6a4320" : kit.address, kit.school ? 0.62 : 0.9);
 }
 function ruled(sheet: Sheet, kit: Stationery, m: Float32Array) {
   if (kit.border === "emboss" && !kit.gold) return sheet.press(m, 0.85, 0.3);
   if (kit.gold || kit.border === "foil") sheet.iron(m);
   sheet.press(m, kit.gold || kit.border === "foil" ? -0.2 : -0.45, 0.24);
   if (kit.border === "foil" || kit.gold) sheet.gild(m);
-  if (kit.border === "ink") sheet.print(m, kit.address, 0.88);
+  if (kit.border === "ink") sheet.print(m, kit.school ? "#6a4320" : kit.address, kit.school ? 0.6 : 0.88);
   if (kit.border === "rule") sheet.print(m, kit.address, 0.5);
 }
 
 /** A stamp: perforated, engraved, and stuck on by hand. */
-function stamp(sheet: Sheet, x: number, y: number, tilt: number, ink: string, subject: "bird" | "view", bird: keyof typeof PLUMAGE, type: string) {
+function stamp(sheet: Sheet, x: number, y: number, tilt: number, ink: string, subject: "bird" | "view", sitter: CanvasImageSource | undefined, type: string) {
   const W = 23;
   const H = 29;
   const place = (c: C) => {
@@ -939,12 +986,10 @@ function stamp(sheet: Sheet, x: number, y: number, tilt: number, ink: string, su
 
   const c = sheet.colour;
   const k = rgb(ink);
-  const art = document.createElement("canvas");
   const q = 8;
   const aw = 18.4;
   const ah = 24.2;
-  art.width = aw * q;
-  art.height = ah * q;
+  const art = blankCanvas(aw * q, ah * q);
   const a = art.getContext("2d")!;
   a.scale(q, q);
   const g = a.createLinearGradient(0, 0, 0, ah);
@@ -961,10 +1006,7 @@ function stamp(sheet: Sheet, x: number, y: number, tilt: number, ink: string, su
     sun.addColorStop(1, "rgb(255 240 210 / 0)");
     a.fillStyle = sun;
     a.fillRect(0, 0, aw, ah);
-    const sit = document.createElement("canvas");
-    sit.width = sit.height = 400;
-    drawBird(sit.getContext("2d")!, PLUMAGE[bird], [{ ...REST, heading: 0.32, turn: 0.35, lid: 0.12 }], 400, 176, 516, 446);
-    a.drawImage(sit, 0, 0.2, aw + 1, aw + 1, );
+    if (sitter) a.drawImage(sitter, 0, 0.2, aw + 1, aw + 1);
     a.fillStyle = css(k);
     a.fillRect(0, 18.4, aw, ah - 18.4);
   } else {
@@ -1091,7 +1133,7 @@ function wings(c: C, x: number, y: number, half: number, run: number) {
 }
 
 /** The side with the address on it. */
-function makeFront(kit: Stationery, w: number, h: number, s: number, words: Words, bird: keyof typeof PLUMAGE) {
+function makeFront(kit: Stationery, w: number, h: number, s: number, words: Words, sitter?: CanvasImageSource) {
   const sheet = new Sheet(w, h, s);
   pulp(sheet, kit.paper, 31);
   sheet.cut(sheet.mask((c) => (box(c, -w / 2, 0, w, h, 2.6), c.fill())));
@@ -1106,13 +1148,14 @@ function makeFront(kit: Stationery, w: number, h: number, s: number, words: Word
   const cx = -w / 2 + 35;
   const cy = 35.5;
   const crest = (c: C, part: Part) => (part === "leaf" ? wreath(c, cx, cy, 11.4) : part === "stem" && dove(c, cx, cy + 0.2, 13.5));
-  if (kit.border === "foil") dress(sheet, kit, crest);
+  if (kit.school) sheet.print(sheet.mask((c) => shield(c, cx + 1, cy + 0.5, 28)), kit.address, 0.88);
+  else if (kit.border === "foil") dress(sheet, kit, crest);
   else if (kit.border === "rule") sheet.print(sheet.carve(crest, 0.5), kit.address, 0.9);
   else sheet.carve(crest, 1.2);
 
   const sx = w / 2 - 25;
-  stamp(sheet, sx - 25, 26.5, -0.05, kit.stamps[1], "view", bird, words.print);
-  stamp(sheet, sx, 27.5, 0.035, kit.stamps[0], "bird", bird, words.print);
+  stamp(sheet, sx - 25, 26.5, -0.05, kit.stamps[1], "view", undefined, words.print);
+  stamp(sheet, sx, 27.5, 0.035, kit.stamps[0], "bird", sitter, words.print);
   cancel(sheet, sx - 40, 29, kit.mark);
 
   const text = sheet.mask((c) => {
@@ -1226,7 +1269,7 @@ function makeFlap(kit: Stationery, w: number, h: number, s: number) {
     });
   if (kit.flap === "point") {
     const crest = sheet.carve((c, part) => (part === "leaf" ? wreath(c, 0, 25, 10.5) : part === "stem" && dove(c, 0, 25.2, 12.5)), 0.5);
-    sheet.print(crest, kit.address, 0.9);
+    if (!kit.school) sheet.print(crest, kit.address, 0.9);
   }
   // A line that follows the edge in.
   const e = sheet.edge;
@@ -1406,7 +1449,8 @@ function makeSeal(kit: Stationery, s: number) {
   const device = blur(
     sheet.mask((x) => {
       x.save();
-      dove(x, 0, c + 0.2, 14.5);
+      if (kit.school) shield(x, 0, c, 16);
+      else dove(x, 0, c + 0.2, 14.5);
       x.lineWidth = 0.55;
       x.beginPath();
       x.arc(0, c, 10.2, 0, 7);
@@ -1954,9 +1998,7 @@ function felt() {
   layer(5, 0.13);
   for (let i = 0; i < H.length; i++) H[i] += 0.5;
   // And the fibres lying across it.
-  const c = document.createElement("canvas");
-  c.width = c.height = n;
-  const k = c.getContext("2d")!;
+  const k = blankCanvas(n, n).getContext("2d", { willReadFrequently: true })!;
   for (let i = 0; i < 1500; i++) {
     const x = r() * n;
     const y = r() * n;
@@ -1988,7 +2030,7 @@ function felt() {
   return { n, out };
 }
 
-type Press = { gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; p: WebGLProgram; at: (n: string) => WebGLUniformLocation | null; tooth: WebGLTexture; kept: Map<string, Set_> };
+type Press = { gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; p: WebGLProgram; at: (n: string) => WebGLUniformLocation | null; tooth: WebGLTexture | null; kept: Map<string, Set_>; lit: () => boolean };
 let press: Press | null | undefined;
 
 function texture(gl: WebGL2RenderingContext, w: number, h: number, data: Uint8Array, repeat = false) {
@@ -2013,6 +2055,8 @@ function open(): Press | null {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
   if (!gl) return (press = null);
+  // Asked for before anything's linked: only the ones linked after it can be checked on without waiting.
+  const quick = gl.getExtension("KHR_parallel_shader_compile");
   const p = gl.createProgram();
   for (const [kind, text] of [
     [gl.VERTEX_SHADER, "#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }"],
@@ -2024,24 +2068,124 @@ function open(): Press | null {
     gl.attachShader(p, s);
   }
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) || gl.getAttachedShaders(p)!.map((s) => gl.getShaderInfoLog(s)).join("\n"));
-  gl.useProgram(p);
-  gl.bindVertexArray(gl.createVertexArray());
   const names = new Map<string, WebGLUniformLocation | null>();
   const at = (n: string) => {
     if (!names.has(n)) names.set(n, gl.getUniformLocation(p, n));
     return names.get(n)!;
   };
-  [...NAMES, "uTooth"].forEach((n, i) => gl.uniform1i(at(n), i));
-  const f = felt();
-  return (press = { gl, canvas, p, at, tooth: texture(gl, f.n, f.n, f.out, true), kept: new Map() });
+  const since = performance.now();
+  let fine = false;
+  /** Has the press warmed up? It takes seconds, the first time a browser sees it, and asking too early would stop the page till it had. */
+  const lit = () => {
+    if (fine) return true;
+    if (hired && (quick ? !gl.getProgramParameter(p, quick.COMPLETION_STATUS_KHR) : performance.now() - since < 400)) return false;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) || gl.getAttachedShaders(p)!.map((s) => gl.getShaderInfoLog(s)).join("\n"));
+    gl.useProgram(p);
+    gl.bindVertexArray(gl.createVertexArray());
+    [...NAMES, "uTooth"].forEach((n, i) => gl.uniform1i(at(n), i));
+    return (fine = true);
+  };
+  const it: Press = { gl, canvas, p, at, tooth: null, kept: new Map(), lit };
+  ask<Felt>({ kind: "felt" }, 0, (f) => !gl.isContextLost() && (it.tooth = texture(gl, f.n, f.n, f.out, true)));
+  return (press = it);
+}
+
+/* Making a sheet is all sums and a bit of drawing, with nothing from the page. So it can be done somewhere else. */
+
+export type Face = { family: string; src: string; about: FontFaceDescriptors };
+type Felt = ReturnType<typeof felt>;
+type Name = "Front" | "Flap" | "Pocket" | "Lining" | "Card" | "Slip" | "Seal";
+type Order = { name: Name; kit: Stationery; w: number; h: number; s: number; words: Words; sitter?: CanvasImageSource };
+/** What can be asked for. A sheet needs the faces it's set in to be sent along, since they're the page's. */
+export type LetterAsk = { kind: "felt" } | ({ kind: "sheet"; faces: Face[]; tries: [font: string, text: string][] } & Order);
+/** One picture, and which of the shader's it is. */
+type Plate = { at: number; w: number; h: number; d: Uint8Array };
+
+function plates({ name, kit, w, h, s, words, sitter }: Order): Plate[] {
+  const file = (sheet: Sheet, at = NAMES.indexOf(`u${name}A`)) => sheet.finish().map((d, i) => ({ at: at + i, w: sheet.w, h: sheet.h, d }));
+  const card = cardSize(w, h);
+  if (name === "Flap") return file(makeFlap(kit, w, h, s));
+  if (name === "Pocket") return file(makePocket(kit, w, h, s));
+  if (name === "Lining") return file(makeLining(kit, w, h, Math.min(s, 2.5)));
+  if (name === "Card") return file(makeCard(kit, ...card, s, words));
+  if (name === "Slip") return file(makeCard(kit, ...card, s, words, true), NAMES.length);
+  if (name === "Seal") return file(makeSeal(kit, s * 1.5));
+  const front = makeFront(kit, w, h, s, words, sitter);
+  // Two inks to a page: the address in one channel, the refusal in another.
+  const mark = makeRefusal(w, h, s, words);
+  const inks = new Uint8Array(mark.w * mark.h * 4);
+  for (let i = 0; i < mark.foil.length; i++) {
+    inks[i * 4] = front.ink![i] * 255;
+    inks[i * 4 + 1] = mark.foil[i] * 255;
+  }
+  return [...file(front), { at: NAMES.indexOf("uMark"), w: mark.w, h: mark.h, d: inks }];
+}
+export const makeSheet = (it: LetterAsk): Plate[] | Felt => (it.kind === "felt" ? felt() : plates(it));
+
+type Hired = <T>(ask: LetterAsk, rank?: number) => Promise<T>;
+let hired: Hired | null = null;
+/** Somebody else to make the sheets. Until they're made, there's no letter, but nothing's held up either. */
+export const hireForLetters = (who: Hired) => void (hired = who);
+/** Asks for something, and it's handed over when it's done: straight away, if there's nobody else to do it. */
+function ask<T>(it: LetterAsk, rank: number, use: (out: T) => void, sitter?: CanvasImageSource) {
+  // The picture that was sent may be what went wrong, so the page goes by its own.
+  const here = () => use(makeSheet(sitter ? ({ ...it, sitter } as LetterAsk) : it) as T);
+  if (hired) hired<T>(it, rank).then(use, here);
+  else here();
+}
+
+/** Where the page got its faces from. Null if it won't say, and then the letter's made on the page, where they are. */
+const lent = new Map<string, Face[] | null>();
+function facesFor(font: string) {
+  const had = lent.get(font);
+  if (had !== undefined) return had;
+  const plain = (f: string) => f.trim().replace(/^["']|["']$/g, "").toLowerCase();
+  const wanted = font.split(",").map(plain);
+  const out: Face[] = [];
+  const look = (rules: CSSRuleList, base: string) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSFontFaceRule) {
+        const get = (k: string) => rule.style.getPropertyValue(k);
+        if (!wanted.includes(plain(get("font-family")))) continue;
+        const src = get("src").replace(/url\((["']?)(.*?)\1\)/g, (_, __, u: string) => `url("${new URL(u, base).href}")`);
+        const about = { style: get("font-style") || "normal", weight: get("font-weight") || "normal", unicodeRange: get("unicode-range") || "U+0-10FFFF" };
+        out.push({ family: get("font-family").replace(/^["']|["']$/g, ""), src, about });
+      } else if (rule instanceof CSSImportRule && rule.styleSheet) look(rule.styleSheet.cssRules, rule.styleSheet.href ?? base);
+      else if ("cssRules" in rule) look(rule.cssRules as CSSRuleList, base);
+    }
+  };
+  for (const sheet of document.styleSheets)
+    try {
+      look(sheet.cssRules, sheet.href ?? document.baseURI);
+    } catch {
+      // Somebody else's stylesheet. It isn't telling.
+    }
+  // Everything the page has loaded for it has to be accounted for.
+  const loaded = [...document.fonts].filter((f) => f.status === "loaded" && wanted.includes(plain(f.family)));
+  const all = loaded.every((f) => out.some((o) => plain(o.family) === plain(f.family))) ? out : null;
+  lent.set(font, all);
+  return all;
+}
+
+/** The bird on the stamp. It has to be drawn on the page, and it can't be till there's a bird. */
+const sittings = new Map<string, { still: CanvasImageSource; sent?: ImageBitmap }>();
+function sitting(bird: keyof typeof PLUMAGE) {
+  let it = sittings.get(bird);
+  if (!it) {
+    const sit = blankCanvas(400, 400);
+    if (!drawBird(sit.getContext("2d")!, PLUMAGE[bird], [{ ...REST, heading: 0.32, turn: 0.35, lid: 0.12 }], 400, 176, 516, 446)) return null;
+    sittings.set(bird, (it = { still: sit }));
+    const made = it;
+    if (hired) createImageBitmap(sit).then((b) => (made.sent = b), () => (hired = null));
+  }
+  return hired ? it.sent ?? null : it.still;
 }
 
 /** The card's a little smaller than the envelope, or it wouldn't go in. */
 const cardSize = (w: number, h: number) => [w - 13, h - 11] as const;
 
-/** A letter's sheets, and the ones still to be made. */
-type Set_ = { out: (WebGLTexture | null)[]; todo: (() => void)[] };
+/** A letter's sheets, the ones nobody's been asked for yet, and how many there are to come. */
+type Set_ = { out: (WebGLTexture | null)[]; todo: (() => boolean)[]; left: number };
 
 function find(it: Press, kit: Stationery, bird: keyof typeof PLUMAGE, w: number, h: number, words: Words, s: number): Set_ {
   const key = [Object.values(kit).join(), bird, w, h, Object.values(words).join(), s].join("|");
@@ -2049,36 +2193,38 @@ function find(it: Press, kit: Stationery, bird: keyof typeof PLUMAGE, w: number,
   if (had) {
     it.kept.delete(key);
     it.kept.set(key, had);
+    // Everything that can be asked for has been, as soon as it could.
+    if (hired) had.todo = had.todo.filter((go) => !go());
     return had;
   }
   const out: Set_["out"] = Array(NAMES.length + 2).fill(null);
-  const file = (name: string, sheet: Sheet) => {
-    const at = name === "uSlip" ? NAMES.length : NAMES.indexOf(`${name}A`);
-    sheet.finish().forEach((d, i) => (out[at + i] = texture(it.gl, sheet.w, sheet.h, d)));
+  const faces = hired ? [facesFor(words.font), facesFor(words.print)] : [];
+  const away = hired && !faces.includes(null);
+  const tries: [string, string][] = [[`${words.size}px ${words.font}`, Object.values(words).join(" ")], [`8px ${words.print}`, "Aa0"], [`700 8px ${words.print}`, "Aa0"]];
+  /** False if it can't be asked for yet. */
+  const order = (name: Name) => () => {
+    const sitter = name === "Front" ? sitting(bird) : undefined;
+    if (sitter === null) return false;
+    const what: LetterAsk = { kind: "sheet", faces: away ? (faces.flat() as Face[]) : [], tries, name, kit, w, h, s, words, sitter };
+    const use = (made: Plate[]) => {
+      // It may have been thrown away since, or be for a press that's gone.
+      if (it.gl.isContextLost() || it.kept.get(key) !== set) return;
+      // One at a time, if there's anybody to wait for the others.
+      const m = made.pop();
+      if (m) out[m.at] = texture(it.gl, m.w, m.h, m.d);
+      if (!made.length) set.left--;
+      else if (hired) window.setTimeout(() => use(made), 16);
+      else use(made);
+    };
+    if (away) ask<Plate[]>(what, name === "Front" ? 0 : 1, use, sitter && sittings.get(bird)?.still);
+    else if (hired) window.setTimeout(() => use(plates(what)));
+    else use(plates(what));
+    return true;
   };
-  const card = cardSize(w, h);
-  const todo = [
-    () => {
-      const front = makeFront(kit, w, h, s, words, bird);
-      file("uFront", front);
-      // Two inks to a page: the address in one channel, the refusal in another.
-      const mark = makeRefusal(w, h, s, words);
-      const inks = new Uint8Array(mark.w * mark.h * 4);
-      for (let i = 0; i < mark.foil.length; i++) {
-        inks[i * 4] = front.ink![i] * 255;
-        inks[i * 4 + 1] = mark.foil[i] * 255;
-      }
-      out[NAMES.indexOf("uMark")] = texture(it.gl, mark.w, mark.h, inks);
-    },
-    () => file("uFlap", makeFlap(kit, w, h, s)),
-    () => file("uPocket", makePocket(kit, w, h, s)),
-    () => file("uLining", makeLining(kit, w, h, Math.min(s, 2.5))),
-    () => file("uCard", makeCard(kit, ...card, s, words)),
-    () => file("uSlip", makeCard(kit, ...card, s, words, true)),
-    () => file("uSeal", makeSeal(kit, s * 1.5)),
-  ];
-  const set: Set_ = { out, todo };
+  const todo = (["Front", "Flap", "Pocket", "Lining", "Card", "Slip", "Seal"] as const).map(order);
+  const set: Set_ = { out, todo, left: todo.length };
   it.kept.set(key, set);
+  if (hired) set.todo = todo.filter((go) => !go());
   // Keep a drawerful, no more.
   if (it.kept.size > 10) {
     const [old, { out: sheets }] = it.kept.entries().next().value!;
@@ -2094,11 +2240,12 @@ const sharpness = (view: View) => clamp(Math.ceil((view.scale ?? 1) * view.dpr *
  * be made one at a time while nothing else is going on. Returns true while there are more to make.
  */
 export function prepareLetter(kit: Stationery, bird: keyof typeof PLUMAGE, w: number, h: number, words: Words, view: View) {
+  if (hired && !settledIn()) return true;
   const it = open();
   if (!it) return false;
   const set = find(it, kit, bird, w, h, words, sharpness(view));
-  set.todo.shift()?.();
-  return set.todo.length > 0;
+  if (!hired) set.todo.shift()?.();
+  return set.left > 0 || !it.tooth || !it.lit();
 }
 
 export interface View {
@@ -2115,15 +2262,17 @@ export interface View {
   detail?: number;
 }
 
-/** Draws the letter. Returns false if it can't, so there's a chance to do something plainer. */
+/** Draws the letter. Returns false if it can't, so there's a chance to do something plainer, and null if it can't yet. */
 export function drawLetter(ctx: CanvasRenderingContext2D, kit: Stationery, bird: keyof typeof PLUMAGE, w: number, h: number, words: Words, pose: LetterPose, view: View, slip = false) {
+  if (hired && !settledIn()) return null;
   const it = open();
   if (!it) return false;
   const { gl, canvas, at } = it;
   const set = find(it, kit, bird, w, h, words, sharpness(view));
   // Face up, only the front's needed. Otherwise, whatever isn't ready is made now.
   const face = !slip && Math.cos(pose.flip + pose.tiltX) > 0.1;
-  while (set.todo.length && (!face || !set.out[0])) set.todo.shift()!();
+  if (!hired) while (set.todo.length && (!face || !set.out[0])) set.todo.shift()!();
+  if (!set.out[0] || (!face && set.left) || !it.tooth || !it.lit()) return null;
   const sheets = set.out;
   const pw = Math.round(view.width * view.dpr);
   const ph = Math.round(view.height * view.dpr);
@@ -2181,4 +2330,5 @@ export function resetType() {
   if (!press) return;
   for (const sheets of press.kept.values()) sheets.out.forEach((t) => press!.gl.deleteTexture(t));
   press.kept.clear();
+  lent.clear();
 }

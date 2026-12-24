@@ -150,5 +150,4 @@
   100% { opacity: 0; transform: translateY(-34px); }
 }
 
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 620ms; }
 @media (prefers-reduced-motion: reduce) { .owls-points, .owls-lantern::before{ animation: none; } }

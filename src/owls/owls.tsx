@@ -1,3 +1,4 @@
+import { line } from "@/eve/eve";
 import { Fragment, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { fallNight, type Night } from "./night";
 import bank from "../assets/owls/bank.webp";
@@ -14,9 +15,7 @@ import sky from "../assets/owls/sky.webp";
 import tree from "../assets/owls/tree.webp";
 import walker from "../assets/owls/walker.webp";
 import wood from "../assets/owls/wood.webp";
-import "@fontsource/almendra/latin-700.css";
 import "@fontsource/libre-caslon-text/400-italic.css";
-import "./owls.css";
 
 const fetched = (list: string[]) =>
   Promise.all(
@@ -177,7 +176,7 @@ const ruffle = (x: number, y: number) => {
 };
 
 /** Somebody's mother knitted this. Four gold, two red, four gold, and red until you’re tired of it. */
-function knit() {
+export function knit(wools = [["#7d1c22", "#a8363a", "#4a0d12"], ["#b98324", "#e0b052", "#744c10"]]) {
   const W = 9;
   const H = 8;
   const rows = 4;
@@ -190,10 +189,6 @@ function knit() {
   c.scale(k, k);
   c.fillStyle = "#160507";
   c.fillRect(0, 0, 999, 99);
-  const wools = [
-    ["#7d1c22", "#a8363a", "#4a0d12"],
-    ["#b98324", "#e0b052", "#744c10"],
-  ];
   // Lying on its side, so the stitches run along it.
   pattern.forEach((which, i) => {
     for (let j = -1; j <= rows; j++)
@@ -299,8 +294,12 @@ export function useWool() {
   useEffect(() => {
     if (made) return;
     made = true;
-    document.documentElement.style.setProperty("--knit", knit());
-    document.documentElement.style.setProperty("--fringe", fringe());
-    document.documentElement.style.setProperty("--drift", drift());
+    // None of it's on the first screen, so none of it holds that up.
+    const make: [string, () => string][] = [["--drift", drift], ["--knit", knit], ["--fringe", fringe]];
+    for (const [name, how] of make) line(() => {
+      const root = document.documentElement.style;
+      // Once you've been sorted, the wool's already yours.
+      if (!root.getPropertyValue(name)) root.setProperty(name, how());
+    });
   }, []);
 }

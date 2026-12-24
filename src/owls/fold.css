@@ -1,0 +1,15 @@
+/* The map, on its way over everything. */
+.fold { position: fixed; inset: 0; z-index: 999; overflow: hidden; perspective: 1900px; cursor: wait; }
+.fold-shade { position: absolute; inset: 0; background: #080504; opacity: 0; }
+.fold-sheet { position: absolute; left: -3px; top: -3px; transform-style: preserve-3d; will-change: transform; }
+.fold-leaf { position: absolute; left: 0; top: 0; height: 100%; transform-origin: 0 50%; will-change: transform; backface-visibility: hidden; }
+.fold-leaf i, .fold-leaf b { position: absolute; inset: 0; }
+.fold-leaf .is-near { background: linear-gradient(90deg, rgb(40 20 6 / 0.12), rgb(28 13 4 / 0.8)); }
+.fold-leaf .is-far { background: linear-gradient(90deg, rgb(28 13 4 / 0.86), rgb(40 20 6 / 0.38)); }
+/* It's been folded a lot, always along the same lines. */
+.fold-leaf .is-down { background: linear-gradient(90deg, rgb(255 240 200 / 0.28), transparent 5%, transparent 88%, rgb(60 32 10 / 0.26) 99.4%, rgb(60 32 10 / 0.5)); }
+.fold-leaf .is-up { background: linear-gradient(90deg, rgb(60 32 10 / 0.34), rgb(60 32 10 / 0.12) 3%, transparent 14%, transparent 95%, rgb(255 240 200 / 0.24)); }
+.fold-ink { position: absolute; left: 50%; top: 50.4%; width: min(84vw, 14.5em); translate: -50% -50%; margin: 0; text-align: center; text-wrap: balance; font: 400 clamp(34px, 3.7vw, 60px)/1.12 "Tom", "Caveat", cursive; color: #3f1f0d; }
+.fold-ink[data-done] { font-size: clamp(46px, 5.6vw, 92px); }
+.fold-ink span { display: inline-block; white-space: nowrap; }
+.fold-ink i { display: inline-block; font-style: inherit; opacity: 0; }

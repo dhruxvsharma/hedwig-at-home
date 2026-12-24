@@ -1,0 +1,571 @@
+@font-face { font-family: "Sign"; font-weight: 700; src: url("./sign.woff2") format("woff2"); }
+@font-face { font-family: "Marker"; src: url("./marker.woff2") format("woff2"); }
+@font-face { font-family: "Bona"; src: url("./bona.woff2") format("woff2"); }
+@font-face { font-family: "Fell"; src: url("./im-fell-english.woff2") format("woff2"); }
+@font-face { font-family: "Fell SC"; src: url("./im-fell-english-sc.woff2") format("woff2"); }
+@font-face { font-family: "Tom"; src: url("./tom.woff2") format("woff2"); }
+@font-face { font-family: "Fell"; font-style: italic; src: url("./im-fell-double-pica-latin-400-italic.ttf"); }
+:root.owls {
+  --background: #14100f; --foreground: #f4e8cd; --muted: #cdbd9f; --subtle: #a8977b; --faint: #665947; --ring: #f4e8cd;
+  --gold: #d6ab62;
+  --line: rgb(236 204 150 / 0.13); --well: rgb(236 204 150 / 0.07); --tick: rgb(236 204 150 / 0.17); --rule: rgb(236 204 150 / 0.2);
+  --pool: #2d2019; --edge: rgb(13 10 10 / 0.95);
+  --card: linear-gradient(180deg, #241b17, #1d1613); --card-edge: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 226 170 / 0.06);
+  --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 36px -14px rgb(0 0 0 / 0.8);
+  --chip: linear-gradient(180deg, #38291f, #2d211a); --chip-edge: inset 0 0 0 1px rgb(255 224 168 / 0.12), inset 0 1px 0 rgb(255 224 168 / 0.07), 0 1px 1px rgb(0 0 0 / 0.3);
+  --serif: "Fell", Georgia, serif;
+  color-scheme: dark;
+}
+.owls h1, .owls h2, .owls h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.012em; }
+.owls h1 { font-size: clamp(46px, 9.6vw, 78px) !important; }
+.owls h2 { font-size: 38px !important; }
+.eve-stage::before { content: ""; position: absolute; z-index: -2; inset: -64px -160px 0; background: radial-gradient(50% 52% at 50% 43%, rgb(66 42 28 / 0.95), rgb(48 32 24 / 0.55) 42%, rgb(30 21 18 / 0.25) 72%, transparent), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .65 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); mask: radial-gradient(62% 62% at 50% 45%, #000 40%, transparent); }
+
+.eve-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.owls .airmail { height: 30px; opacity: 1; position: relative; background: linear-gradient(180deg, rgb(8 4 6 / 0.45), transparent 24%, transparent 62%, rgb(8 4 6 / 0.65)), var(--knit) 50% 0 / auto 30px repeat-x; box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.7); }
+.owls .snowed { position: relative; }
+.eve-letters { position: absolute; z-index: 5; left: 50%; top: -64px; margin-left: -50vw; width: 100vw; max-width: none; pointer-events: none; }
+
+
+:root.owls { --house: #ecd2a0; --hand: "Caveat", cursive; }
+.eve-stage::before { transition: opacity 900ms; }
+.nox .eve-stage::before { opacity: 0.12; }
+
+
+
+
+.eve-snitch { position: fixed; z-index: 50; top: 0; left: 0; width: 76px; height: 44px; visibility: hidden; cursor: pointer; will-change: transform; filter: drop-shadow(0 0 9px rgb(255 190 90 / 0.4)); outline: none; }
+.eve-snitch canvas { display: block; width: 76px; height: 44px; }
+
+.eve-ask { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--faint); outline: none; border-radius: 4px; transition: color 150ms; }
+.eve-ask:hover { color: var(--foreground); }
+.eve-ask:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-hat { position: absolute; z-index: 12; left: 50%; top: -34px; width: max-content; max-width: 210px; text-align: center; translate: -50% 0; font: 400 21px/1.02 var(--hand); color: var(--muted); animation: rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both; pointer-events: none; }
+.eve-hat.is-loud { top: -44px; font: 400 40px/1 "Fell SC", serif; color: var(--house); max-width: none; animation: eve-shout 620ms cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+@keyframes eve-shout { 0% { opacity: 0; transform: scale(0.4) rotate(-4deg); } 40% { opacity: 1; } 100% { transform: none; } }
+
+
+.eve-news-shade { position: relative; rotate: -0.5deg; transform-origin: 30% 100%; margin-inline: -14px; }
+.eve-news-shade > canvas { position: absolute; inset: -34px; width: calc(100% + 68px); height: calc(100% + 68px); max-width: none; pointer-events: none; }
+.eve-news { position: relative; padding: 22px 28px 34px; color: #2a2018; font-family: var(--serif); }
+.eve-news header { display: grid; grid-template-columns: 66px minmax(0, 1fr) 66px; align-items: center; gap: 14px; }
+.owls .eve-news h3 { font: 400 clamp(34px, 8.6vw, 58px)/0.95 "Bona", serif; letter-spacing: -0.025em; text-align: center; white-space: nowrap; color: #1f1711; margin-inline: -14px; transform: scaleX(0.88); }
+.eve-news .is-ear { width: 66px; padding: 5px 2px; border: 1px solid rgb(42 32 24 / 0.55); text-align: center; font: 400 11px/1.25 "Fell SC", serif; }
+.eve-news .is-ear em { font: italic 12.5px/1.2 var(--serif); }
+.eve-news .is-date { display: flex; justify-content: space-between; margin-top: 8px; padding: 4px 2px; border-block: 1px solid #2a2018; box-shadow: 0 2.5px 0 -1.5px #2a2018, inset 0 0 0 transparent; font-size: 14px; font-style: italic; }
+.eve-news .is-lead { display: grid; grid-template-columns: 250px 1fr; gap: 20px; margin-top: 18px; }
+.eve-news h4 { font: 400 21px/1.02 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+.eve-news .is-lead h4 { font: 400 37px/0.95 "Fell SC", serif; }
+.eve-news .is-by { margin: 9px 0 7px; padding-bottom: 7px; border-bottom: 1px solid rgb(42 32 24 / 0.4); font-size: 14px; font-style: italic; color: #59452e; }
+.eve-news p { font-size: 16.5px; line-height: 1.24; }
+.eve-news .is-drop::first-letter { float: left; padding: 3px 6px 0 0; font: 400 49px/0.76 "Bona", serif; }
+.eve-news .is-photo { position: relative; height: 216px; overflow: hidden; padding: 64px 20px 0 70px; border: 1px solid #2a2018; background: radial-gradient(70% 60% at 50% 40%, #e6ddcc, #9c9180 70%, #6d6353); filter: grayscale(1) sepia(0.38) contrast(1.18); }
+.eve-news .is-photo::before { content: ""; position: absolute; inset: auto 0 0; height: 17px; background: linear-gradient(#4b4336, #2c261d); }
+.eve-news .is-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 20; background: radial-gradient(circle, rgb(20 14 6 / 0.5) 0.5px, transparent 0.9px) 0 0 / 3px 3px; mix-blend-mode: multiply; box-shadow: inset 0 0 34px rgb(24 16 6 / 0.55); }
+.eve-news figcaption { margin-top: 5px; font-size: 14px; line-height: 1.15; font-style: italic; color: #4c3a26; }
+.eve-news .is-columns { columns: 3; column-gap: 26px; column-rule: 1px solid rgb(42 32 24 / 0.4); margin-top: 18px; padding-top: 14px; border-top: 1px solid #2a2018; }
+.eve-news .is-columns > * { break-inside: avoid; margin-bottom: 15px; }
+.eve-news .is-columns h4 { margin-bottom: 4px; }
+.eve-news .is-columns p { font-size: 15px; line-height: 1.22; hyphens: auto; }
+.eve-news .is-lead h5 { margin: 12px 0 2px; font: 400 21px/1.05 var(--serif); letter-spacing: -0.01em; }
+.eve-news aside { padding: 9px 10px 10px; border: 2px double #2a2018; text-align: center; }
+.eve-news h5 { font: 400 25px/1 "Fell SC", serif; letter-spacing: 0.02em; }
+.eve-news aside p { margin-top: 3px; font-style: italic; }
+@media (max-width: 639px) {
+  .eve-news-shade { margin-inline: 0; }
+  .eve-news { padding: 18px 16px 28px; }
+  .eve-news .is-ear { display: none; }
+  .eve-news header { grid-template-columns: 1fr; }
+  .eve-news .is-date span:last-child { display: none; }
+  .eve-news .is-lead { grid-template-columns: 1fr; }
+  .eve-news .is-columns { columns: 1; }
+}
+
+.eve-margin { display: inline-block; margin-left: 16px; rotate: -2deg; font: 400 20px/1 var(--hand); color: #c79b5c; vertical-align: -1px; }
+.eve-margin.is-spell { cursor: pointer; text-decoration: underline wavy rgb(199 155 92 / 0.45) 1px; text-underline-offset: 4px; outline: none; border-radius: 4px; transition: color 150ms; }
+.eve-margin.is-spell:hover { color: #f3cf7c; }
+.eve-margin.is-spell:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-scrub { text-decoration: line-through #c79b5c 1.5px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .aloft .owls-lift, .aloft .card, .aloft .eve-news-shade, .aloft .eve-prince { animation: eve-aloft 5.2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+}
+@keyframes eve-aloft { 0%, 100% { transform: none; } 16% { transform: translateY(-24px) rotate(-1.4deg); } 34% { transform: translateY(-34px) rotate(1.1deg); } 54% { transform: translateY(-27px) rotate(-0.9deg); } 74% { transform: translateY(-35px) rotate(0.8deg); } 92% { transform: translateY(3px) rotate(0); } }
+/* Room over the wire for the hat to say it in. */
+.owls #flock .eve-perch { padding-top: 40px; }
+.owls #in-place button[data-state]:disabled { opacity: 1; filter: none; cursor: default; }
+/* Everything on one line, on a phone. */
+
+/* ------------------------------------------------------------------ round four */
+
+.eve-string { position: absolute; top: -64px; height: 330px; max-width: none; pointer-events: none; z-index: -1; }
+.eve-mend { position: absolute; z-index: 6; top: -64px; left: 50%; width: 32px; height: 48px; border-radius: 99px; cursor: pointer; outline: none; }
+.eve-mend:disabled { pointer-events: none; }
+.eve-mend:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+
+.eve-drift { position: absolute; left: -3.5px; top: -13px; width: 267px; height: 230px; pointer-events: none; z-index: 3; }
+/* Over the bird even when it's in your hand, or the front of the snow would come and go. */
+.eve-drift.is-perch { top: -77px; height: 294px; z-index: 21; }
+.eve-drift.is-wide { left: 14px; width: 632px; height: 300px; }
+.eve-drift canvas { width: 100%; height: 100%; display: block; }
+.eve-drift i { position: absolute; inset: 0 0 auto; height: 22px; pointer-events: auto; cursor: pointer; }
+@media (max-width: 639px) { .eve-drift.is-wide { display: none; } }
+
+/* Notes on the owl, from the owl's own page in the book. */
+@keyframes eve-write { from { clip-path: inset(-20% 100% -20% -5%); } to { clip-path: inset(-20% -5% -20% -5%); } }
+
+
+/* The evidence. */
+@media (max-width: 899px) { .eve-tag { display: none; } }
+
+/* Feet. */
+.eve-prowler { position: absolute; left: calc(50% + 452px); top: 120px; width: 336px; height: 600px; pointer-events: none; }
+.eve-prowler canvas { width: 100%; height: 100%; max-width: none; }
+.eve-prowler button { position: absolute; left: 0; top: 0; width: 140px; height: 42px; pointer-events: auto; cursor: pointer; border-radius: 8px; outline: none; }
+.eve-prowler button:disabled { pointer-events: none; }
+.eve-prowler button:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-prowler p { position: absolute; left: 70px; top: 270px; rotate: -4deg; font: 500 23px/1 var(--hand); color: #d8c39c; max-width: 15ch; opacity: 0; transition: opacity 500ms; }
+.eve-prowler[data-off] p { opacity: 1; transition-delay: 2300ms; }
+.eve-prowler[data-off] canvas { opacity: 0; transition: opacity 600ms 1800ms; }
+@media (max-width: 1329px) { .eve-prowler { display: none; } }
+
+/* The ruler, and the sign. */
+.eve-ruled { position: absolute; inset: 0 auto auto 0; z-index: 4; }
+.eve-ruled span { position: absolute; left: 13px; translate: 0 -54%; font: 400 14px/1 var(--serif); color: var(--faint); }
+/* The rod's nine and three quarters of the way down. You can check. */
+.eve-sign { position: absolute; z-index: 7; left: -76px; top: 649px; width: 72px; height: 58px; border-radius: 7px; cursor: pointer; outline: none; }
+.eve-sign:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-bracket { position: absolute; z-index: 6; left: -200px; top: 554px; width: 240px; height: 330px; max-width: none; pointer-events: none; }
+@media (max-width: 980px) { .eve-bracket { left: -38px; } .eve-sign { left: 4px; top: 646px; width: 62px; height: 50px; } }
+@media (max-width: 767px) { .eve-ruled span { display: none; } }
+.eve-express { position: absolute; z-index: 6; left: 50%; margin-left: -50vw; top: 378px; width: 100vw; height: 350px; max-width: none; pointer-events: none; }
+
+/* Points. */
+@keyframes eve-in { from { transform: translateY(112%); } to { transform: none; } }
+@keyframes eve-out { to { transform: translateY(112%); } }
+.eve-hourglass { flex: none; width: 92px; height: 176px; filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.6)); }
+
+/* The diary. */
+.eve-diary .is-page { position: absolute; inset: 40px 22px 34px 26px; cursor: text; }
+.eve-diary .is-hand { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; outline: none; resize: none; overflow: hidden; background: none; font: 500 25px/34px var(--hand); color: #241d49; caret-color: #241d49; }
+.eve-diary .is-hand::placeholder { color: #a08a62; opacity: 1; }
+.eve-diary .is-tom { font: 400 24.5px/34px "Tom", cursive; color: #1d1530; overflow: visible; }
+.eve-diary .is-word { display: inline-block; white-space: pre; }
+.eve-diary .is-dry { display: inline-block; white-space: pre; }
+.eve-diary .is-dry:not(:has(*)) { display: inline; }
+.eve-diary [data-sink] .is-ink, .eve-diary [data-sink] .is-dry { display: inline-block; animation: eve-sink 1150ms calc(var(--n) * 13ms) cubic-bezier(0.5, 0, 0.8, 0.6) both; }
+@keyframes eve-ink { 0% { opacity: 0; clip-path: inset(-20% 100% -30% -10%); color: #4b3aa0; text-shadow: 0 0 5px rgb(60 40 140 / 0.7); } 1% { opacity: 1; } 22% { clip-path: inset(-20% -30% -30% -10%); } 45% { color: #2b1f5e; text-shadow: 0 0 2px rgb(50 34 110 / 0.5); } 100% { opacity: 1; clip-path: inset(-20% -30% -30% -10%); color: inherit; text-shadow: none; } }
+@keyframes eve-sink { 0% { opacity: 1; filter: none; text-shadow: none; } 30% { opacity: 0.95; filter: blur(0.5px); text-shadow: 0 0 4px rgb(40 28 90 / 0.75); } 100% { opacity: 0; filter: blur(3px); text-shadow: 0 0 12px rgb(40 28 90 / 0.5); transform: translateY(var(--j)) scale(0.94); } }
+.eve-diary .is-blood { z-index: 2; pointer-events: none; }
+.eve-diary .is-shut { position: absolute; right: 20px; bottom: 9px; font: italic 14.5px/1 var(--serif); color: #8a6f45; cursor: pointer; outline: none; opacity: 0; transition: opacity 300ms, color 150ms; }
+.eve-diary[data-open] .is-shut { opacity: 1; transition-delay: 1000ms; }
+.eve-diary .is-shut:hover, .eve-diary .is-shut:focus-visible { color: #3c2a18; text-decoration: underline; }
+.eve-diary[data-hurt] .is-book { animation: eve-shudder 130ms 14 linear; }
+@keyframes eve-shudder { 0%, 100% { transform: translateX(calc(var(--w) / 2)) rotateX(4deg) rotate(0.6deg); } 30% { transform: translateX(calc(var(--w) / 2 + 3px)) rotateX(4deg) rotate(1.7deg); } 70% { transform: translateX(calc(var(--w) / 2 - 3px)) rotateX(4deg) rotate(-0.7deg); } }
+
+/* There were two of it a second ago. */
+@keyframes eve-twin { 0% { transform: none; } 7% { transform: translate(-3px, 1px); } 13% { transform: translate(4px, -1px); } 34% { transform: translate(14px, 56px) rotate(1.4deg); opacity: 1; } 62% { transform: translate(14px, 57px) rotate(1.4deg); opacity: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); } 100% { transform: translate(40px, 190px) rotate(9deg); opacity: 0; } }
+
+/* Rules. */
+
+/* It arrives flat, a bit hard. */
+.eve-news-shade[data-due] { opacity: 0; }
+.eve-news-shade[data-landed] { animation: eve-thud 760ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes eve-thud { 0% { opacity: 0; transform: perspective(1400px) translate(70px, -150px) rotateX(38deg) rotate(9deg) scale(1.12); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5); } 14% { opacity: 1; } 48% { transform: perspective(1400px) rotateX(0) rotate(-1.2deg); } 62% { transform: perspective(1400px) translateY(-7px) rotateX(3deg) rotate(0.6deg); } 80% { transform: perspective(1400px) translateY(1px) rotate(-0.2deg); } 100% { transform: none; } }
+
+/* The end of the page. */
+.eve-end { display: grid; justify-items: center; gap: 34px; padding-bottom: 0; }
+/* The bottom. It's where the snow's been going. */
+.eve-sleeper { position: relative; z-index: 4; width: 100vw; height: 400px; margin: -24px 0 0 calc(50% - 50vw); overflow: hidden; }
+.eve-sleeper canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms; }
+.eve-sleeper canvas[data-up] { opacity: 1; }
+.eve-sleeper button { position: absolute; left: 50%; top: 146px; width: 128px; height: 128px; margin-left: -66px; border-radius: 48% 60% 30% 40%; cursor: grab; outline: none; touch-action: pan-y; }
+.eve-sleeper button:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-sleeper p { position: absolute; inset: auto 16px 15px; text-align: center; font: italic 17px/1.2 var(--serif); color: #d6c8b4; }
+.eve-sleeper p span { display: inline-block; animation: eve-breath 500ms both; }
+.eve-erised { padding: 10px 14px; cursor: pointer; outline: none; font: 400 19px/1 "Fell SC", serif; letter-spacing: 0.09em; color: var(--subtle); transform: scaleX(-1); transition: color 500ms; }
+.eve-erised span { display: inline-block; transition: transform 520ms calc(var(--i) * 17ms) cubic-bezier(0.4, 0, 0.2, 1); }
+.eve-erised { transition: transform 900ms cubic-bezier(0.6, 0, 0.25, 1), color 500ms; }
+.eve-erised[data-seen] { transform: none; color: #f0d9a4; }
+.eve-erised:hover { color: #d9c398; }
+.eve-erised:focus-visible { box-shadow: 0 0 0 2px var(--gold); border-radius: 8px; }
+@media (max-width: 639px) { .eve-erised { font-size: 13px; letter-spacing: 0.05em; padding-inline: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .eve-award, .eve-prince *, .eve-diary *, .eve-decree, .eve-news-shade, .eve-hat, .eve-erised { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+
+/* --------------------------------------------------------------------- round five */
+
+.owls #flock .eve-perch { position: relative; }
+.owls .eve-perch .wire { background: none; box-shadow: none; }
+.eve-wire { position: absolute; max-width: none; pointer-events: none; }
+
+/* One typeface, three sizes: what you got, then what for, then everything else. */
+.eve-award-at { position: fixed; z-index: 60; right: 22px; bottom: 20px; pointer-events: none; }
+.eve-award { position: relative; display: flex; align-items: center; min-height: 58px; max-width: min(300px, calc(100vw - 28px)); padding: 11px 74px 11px 18px; border-radius: 13px; background: linear-gradient(180deg, #2a1f19, #1c1512); box-shadow: inset 0 0 0 1px rgb(255 224 168 / 0.13), inset 0 1px 0 rgb(255 232 190 / 0.09), 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 34px -10px rgb(0 0 0 / 0.85); font-family: var(--serif); animation: eve-in 640ms cubic-bezier(0.2, 1.2, 0.36, 1) both; }
+.eve-award[data-going] { animation: eve-out 420ms cubic-bezier(0.6, 0, 0.85, 0.4) both; }
+.eve-award b { display: block; font-size: 18.5px; line-height: 1.08; font-weight: 400; letter-spacing: -0.005em; color: #f8ebcd; text-wrap: balance; }
+.eve-award span { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.15; font-style: italic; color: #a8956f; text-wrap: balance; }
+.eve-award .eve-hourglass { position: absolute; right: 11px; bottom: 6px; width: 48px; height: 92px; }
+.eve-hourglass { flex: none; filter: drop-shadow(0 7px 7px rgb(0 0 0 / 0.55)); }
+@media (max-width: 639px) { .eve-award-at { right: 14px; bottom: 14px; } }
+
+/* Whose book this was. They kept changing their mind. */
+.is-ink { display: inline-block; white-space: pre; }
+.is-word { display: inline-block; white-space: pre; }
+@keyframes eve-nib { from { stroke-dashoffset: 1; opacity: 0; } 2% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes eve-pen { 0% { opacity: 0; clip-path: inset(-20% 100% -30% -10%); color: #ffe9b4; text-shadow: 0 0 7px rgb(255 200 110 / 0.65); } 1% { opacity: 1; } 22% { clip-path: inset(-20% -30% -30% -10%); } 100% { opacity: 1; clip-path: inset(-20% -30% -30% -10%); color: inherit; text-shadow: none; } }
+
+/* The diary, on a table. It's a real thickness, so it has to be put down like one. */
+.eve-diary { --w: 300px; --h: 392px; --t: 36px; position: relative; z-index: 3; height: 548px; margin: 40px auto 0; perspective: 1700px; perspective-origin: 50% 0%; }
+.eve-diary canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.eve-diary .is-desk { position: absolute; top: -112px; left: 50%; width: min(1100px, 100vw); height: 840px; max-width: none; margin-left: calc(min(1100px, 100vw) / -2); object-fit: cover; pointer-events: none; user-select: none; }
+.eve-diary .is-book { position: absolute; left: 50%; top: 44px; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2 - 34px); transform-style: preserve-3d; transform: rotateX(27deg) rotate(-8deg); transition: transform 1100ms cubic-bezier(0.45, 0.05, 0.2, 1), margin 1100ms cubic-bezier(0.45, 0.05, 0.2, 1); }
+.eve-diary[data-open] .is-book { margin-left: calc(var(--w) / -2); transform: translateX(calc(var(--w) / 2)) rotateX(11deg) rotate(0.5deg); }
+.eve-diary .is-book > i { position: absolute; display: block; }
+.eve-diary .is-shade { inset: 6px -2px -1px 2px; border-radius: 8px; background: rgb(0 0 0 / 0.62); box-shadow: 0 2px 5px 2px rgb(0 0 0 / 0.85), 9px 16px 20px 2px rgb(0 0 0 / 0.72), 20px 40px 52px 6px rgb(0 0 0 / 0.55); }
+.eve-diary .is-book::before { content: ""; position: absolute; inset: 6px 50% -6px 0; border-radius: 8px; box-shadow: 0 2px 5px 2px rgb(0 0 0 / 0.8), 4px 16px 22px 2px rgb(0 0 0 / 0.6); background: #000; transform-origin: 0 50%; transform: scaleX(0); transition: transform 1000ms cubic-bezier(0.45, 0.05, 0.2, 1); }
+.eve-diary[data-open] .is-book::before { transform: scaleX(-1.98); }
+.eve-diary .is-back { inset: 0; border-radius: 3px 8px 8px 3px; background: #17110f; box-shadow: inset 0 0 0 1px rgb(255 230 200 / 0.08); transform: translateZ(2px); }
+/* The edges of the pages: from the bottom, and from the side. */
+.eve-diary .is-edge { left: 3px; right: 6px; bottom: 2.5px; height: calc(var(--t) - 4px); transform-origin: 50% 100%; transform: translateZ(2px) rotateX(-90deg); background: repeating-linear-gradient(180deg, rgb(70 48 24 / 0.5) 0 0.6px, transparent 0.6px 2px, rgb(255 246 222 / 0.25) 2px 2.6px, transparent 2.6px 3.7px), linear-gradient(90deg, #a68a5c, #e6d0a2 8%, #f2dfb6 50%, #d6bb8a 92%, #a08355); box-shadow: inset 0 -2px 3px rgb(30 16 6 / 0.4), inset 0 2px 2px rgb(30 16 6 / 0.35); }
+.eve-diary .is-side { top: 5px; bottom: 6px; right: 7px; width: calc(var(--t) - 4px); transform-origin: 100% 50%; transform: translateZ(2px) rotateY(90deg); background: repeating-linear-gradient(90deg, rgb(70 48 24 / 0.5) 0 0.6px, transparent 0.6px 2px, rgb(255 246 222 / 0.2) 2px 2.6px, transparent 2.6px 3.7px), #a98f62; }
+.eve-diary .is-ribbon { inset: auto auto -40px 92px; width: 30px; height: 56px; transform: translateZ(3px); filter: drop-shadow(2px 4px 2px rgb(0 0 0 / 0.6)); }
+.eve-diary .is-block { position: absolute; inset: 5px 6px 2.5px 0; border-radius: 0 3px 3px 0; transform: translateZ(calc(var(--t) - 2px)); }
+.eve-diary .is-block > canvas:first-child { border-radius: 0 3px 3px 0; }
+.eve-diary .is-cover { position: absolute; inset: 0; transform-origin: 0 50% calc(var(--t) / -2); transform-style: preserve-3d; transform: translateZ(var(--t)); transition: transform 1100ms cubic-bezier(0.45, 0.05, 0.2, 1); }
+.eve-diary:not([data-open]) .is-cover:has(> .is-out:hover), .eve-diary:not([data-open]) .is-cover:has(> .is-out:focus-visible) { transform: translateZ(var(--t)) rotateY(-17deg); transition-duration: 500ms; }
+.eve-diary[data-open] .is-cover { transform: translateZ(var(--t)) rotateY(-179.7deg); }
+.eve-diary .is-out, .eve-diary .is-in { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+.eve-diary .is-out { display: block; padding: 0; cursor: pointer; outline: none; border-radius: 3px 8px 8px 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.6); }
+.eve-diary[data-open] .is-out { pointer-events: none; }
+.eve-diary .is-out:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
+.eve-diary .is-in { transform: rotateY(180deg); border-radius: 8px 3px 3px 8px; background: #17110f; }
+.eve-diary .is-in > canvas { inset: 6px 0 6px 7px; width: calc(100% - 7px); height: calc(100% - 12px); }
+.eve-diary .is-owner { position: absolute; left: 34px; right: 40px; top: 30px; font: italic 15px/1 var(--serif); color: #6b5230; }
+.eve-diary .is-owner b { display: block; margin-top: 7px; font: 400 33px/1 "Tom", cursive; color: #221936; white-space: nowrap; }
+.eve-diary .is-owner svg { display: block; width: 190px; height: 12px; margin-top: 1px; fill: none; stroke: #3a2c52; stroke-width: 1.1; stroke-linecap: round; opacity: 0.75; }
+.eve-diary .is-spells { position: absolute; left: 18px; right: 36px; top: 124px; }
+.eve-diary .is-spells > p { margin: 0 0 7px 16px; font: italic 14.5px/1.15 var(--serif); color: #74592f; }
+.eve-diary li button { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; padding: 0 0 0 16px; cursor: pointer; outline: none; text-align: left; }
+.eve-diary li b { font: 400 18.5px/28px "Tom", cursive; color: #241d49; white-space: nowrap; background: linear-gradient(#8a5a1c, #8a5a1c) 0 calc(100% - 4px) / 0 1px no-repeat; transition: background-size 260ms cubic-bezier(0.3, 0, 0.2, 1), color 200ms; }
+.eve-diary li button:hover b, .eve-diary li button:focus-visible b { color: #7c4a10; background-size: 100% 1px; }
+.eve-diary li i { font: italic 13.5px/1 var(--serif); color: #8a6f45; white-space: nowrap; }
+.eve-diary li svg { position: absolute; left: -1px; top: 8px; width: 14px; height: 12px; fill: none; stroke: #8f2f2a; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.eve-diary li path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 420ms cubic-bezier(0.4, 0, 0.3, 1); }
+.eve-diary li[data-done] path { stroke-dashoffset: 0; opacity: 1; }
+.eve-diary .is-spells > .is-unseen { margin: 9px 0 0 16px; font: 400 17.5px/22px "Tom", cursive; color: rgb(110 84 44 / 0.2); transition: color 500ms; }
+.eve-diary .is-spells > .is-unseen:hover { color: rgb(110 84 44 / 0.34); }
+.eve-diary .is-spells > .is-unseen[data-seen] { color: #6b2a62; }
+.eve-diary .is-page { inset: 40px 22px 34px 28px; }
+.eve-diary .is-sheet { inset: -300px auto auto 50%; width: min(1240px, 100vw); height: 1120px; margin-left: calc(min(1240px, 100vw) / -2); z-index: 5; pointer-events: none; }
+.eve-diary .is-below { display: none; }
+/* Before it goes off, the ink warms up. */
+.eve-diary[data-spell] .is-dry { color: #a3661a; text-shadow: 0 0 9px rgb(255 178 70 / 0.95), 0 0 2px rgb(255 214 130 / 0.9); transition: color 500ms, text-shadow 500ms; }
+.eve-diary[data-spell="patronum"] .is-dry { color: #4a74b8; text-shadow: 0 0 9px rgb(120 170 255 / 0.95); }
+.eve-diary[data-spell="avis"] [data-sink] .is-dry, .eve-diary[data-spell="incendio"] [data-sink] .is-dry { animation: none; opacity: 0; transition: none; }
+.eve-diary[data-spell="leviosa"] .is-book { animation: eve-up 6.4s 700ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+.eve-diary[data-spell="leviosa"] .is-shade, .eve-diary[data-spell="leviosa"] .is-book::before { animation: eve-under 6.4s 700ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+.eve-diary[data-spell="leviosa"] .is-shade, .eve-diary[data-spell="leviosa"] .is-book::before { filter: blur(16px); }
+.eve-diary[data-spell="leviosa"] .is-dry { display: inline-block; animation: eve-adrift 6s calc(900ms + var(--n) * 55ms) cubic-bezier(0.4, 0, 0.3, 1) both; }
+.eve-diary[data-spell="leviosa"] .is-page, .eve-diary[data-spell="leviosa"] .is-hand { overflow: visible; }
+@keyframes eve-up { 18%, 82% { transform: translateX(calc(var(--w) / 2)) translateY(-58px) translateZ(110px) rotateX(3deg) rotate(-4.2deg); } 50% { transform: translateX(calc(var(--w) / 2)) translateY(-74px) translateZ(128px) rotateX(10deg) rotate(3.4deg); } 96% { transform: translateX(calc(var(--w) / 2)) rotateX(11.6deg) rotate(0.5deg); } }
+@keyframes eve-under { 18%, 82% { transform: translate3d(14px, 90px, -120px) scale(0.94); opacity: 0.4; } 50% { transform: translate3d(18px, 108px, -140px) scale(0.92); opacity: 0.32; } }
+@keyframes eve-adrift { 25% { transform: translate(calc(var(--j) * 3), 24px) rotate(var(--r)); } 55% { transform: translate(calc(var(--j) * -2.4), calc(74px + var(--j) * 5)) rotate(calc(var(--r) * -1.3)); } 80% { transform: translate(calc(var(--j) * 2), 38px) rotate(var(--r)); } }
+@media (max-width: 639px) {
+  .eve-diary { --w: min(300px, 78vw); height: 540px; }
+  .eve-diary .is-book { margin-left: calc(var(--w) / -2); }
+  .eve-diary[data-open] { height: 660px; }
+  .eve-diary[data-open] .is-book { transform: rotateX(6deg); }
+  .eve-diary[data-open] .is-ribbon { opacity: 0; transition: opacity 300ms; }
+  .eve-diary[data-open] .is-below { position: absolute; left: 50%; top: 470px; width: var(--w); translate: -50% 0; display: block; animation: eve-in 600ms 700ms both; }
+  .eve-diary .is-below p { margin: 0 0 6px 16px; font: italic 15px/1 var(--serif); color: var(--subtle); }
+  .eve-diary .is-below li b { color: #e6d2a4; }
+  .eve-diary .is-below li i { color: var(--subtle); }
+  .eve-diary[data-spell="leviosa"] .is-book { animation-name: eve-up-small; }
+  @keyframes eve-up-small { 18%, 82% { transform: translateY(-26px) translateZ(80px) rotate(-2.4deg); } 50% { transform: translateY(-34px) translateZ(90px) rotate(2deg); } 96% { transform: rotateX(6deg); } }
+  @keyframes eve-shudder { 0%, 100% { transform: rotateX(6deg); } 30% { transform: translateX(3px) rotateX(6deg) rotate(1deg); } 70% { transform: translateX(-3px) rotateX(6deg) rotate(-1deg); } }
+}
+
+/* Round six. */
+.eve-pinned { position: absolute; z-index: 6; top: -64px; left: 50%; width: 54px; height: 62px; border-radius: 14px; cursor: grab; outline: none; touch-action: manipulation; }
+.eve-pinned:active { cursor: grabbing; }
+.eve-pinned:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-pinned-says { position: absolute; z-index: 6; top: -64px; left: 50%; pointer-events: none; }
+.eve-pinned-says span { display: block; width: max-content; translate: -50% 0; rotate: -3deg; font: 500 20px/1 var(--hand); color: #d8c39c; opacity: 0; transition: opacity 380ms; }
+.eve-pinned-says[data-told] span { opacity: 1; }
+.eve-pinned-says[data-beside] span { width: 84px; translate: 0; text-wrap: balance; }
+.eve-tag { position: absolute; z-index: 5; left: calc(50% + 299px); top: 162px; width: 150px; height: 316px; transform-origin: 75px 8px; pointer-events: none; perspective: 900px; }
+.eve-tag .is-twine { position: absolute; z-index: 1; left: 45px; top: 0; width: 60px; height: 110px; }
+.eve-tag button { position: absolute; left: 0; top: 79px; width: 150px; height: 214px; pointer-events: auto; cursor: pointer; outline: none; transform-style: preserve-3d; transform-origin: 75px 21px; transform: rotateY(var(--twist, 0deg)); filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.4)) drop-shadow(0 16px 14px rgb(0 0 0 / 0.55)); }
+.eve-tag button canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; transition: transform 760ms cubic-bezier(0.45, 0.05, 0.2, 1); }
+.eve-tag .is-back { transform: rotateY(-180deg); }
+.eve-tag [data-over] .is-front { transform: rotateY(180deg); }
+.eve-tag [data-over] .is-back { transform: rotateY(0); }
+.eve-tag button:focus-visible { box-shadow: 0 0 0 2px var(--gold); border-radius: 8px; }
+@media (max-width: 899px) { .eve-tag { display: none; } }
+.eve-intro { text-align: center; padding-top: 44px; }
+.eve-intro > p { margin-inline: auto; text-wrap: balance; }
+.eve-title { position: relative; width: 100%; aspect-ratio: 672 / 236; }
+.eve-title > canvas { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; transition: opacity 500ms; }
+.eve-title[data-up] > canvas { opacity: 1; }
+.eve-title .is-snow { pointer-events: none; }
+.eve-title button { position: absolute; left: 29.6%; top: 71%; width: 41.7%; aspect-ratio: 280 / 92; rotate: -2.4deg; transform-origin: 4% 26%; cursor: pointer; outline: none; transition: transform 420ms cubic-bezier(0.3, 0, 0.3, 1); }
+.eve-title button canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 500ms; }
+.eve-title[data-up] button canvas { opacity: 1; }
+.eve-title button:hover { transform: rotate(1.6deg); }
+.eve-title button:active { transform: rotate(3deg); }
+.eve-title button:focus-visible { box-shadow: 0 0 0 2px var(--gold); border-radius: 6px; }
+.eve-title[data-off] button { animation: eve-droop 3500ms both; }
+@keyframes eve-droop { 0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); } 12% { transform: rotate(84deg); animation-timing-function: ease-in-out; } 19% { transform: rotate(62deg); animation-timing-function: ease-in-out; } 26% { transform: rotate(78deg); animation-timing-function: ease-in-out; } 34% { transform: rotate(71deg); } 78% { transform: rotate(73deg); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); } 95% { transform: rotate(-1.4deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .eve-title[data-off] button { animation: none; opacity: 0; } }
+.eve-ticket { position: relative; text-align: left; margin-inline: -6px; }
+.eve-ticket .is-one { position: relative; height: 112px; }
+.eve-ticket .is-one > canvas { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); max-width: none; }
+.eve-ticket code { position: absolute; left: 23px; right: 146px; top: 43px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13.5px/26px "Fragment Mono", monospace; color: #2a1810; }
+.eve-ticket code span { color: #93262a; user-select: none; }
+.eve-ticket button { position: absolute; right: 9px; top: 9px; width: 106px; bottom: 9px; display: grid; place-items: center; cursor: pointer; outline: none; }
+.eve-ticket button b { font: 400 29px/1 "Fell SC", serif; color: #93262a; transition: transform 260ms cubic-bezier(0.2, 1.4, 0.4, 1), opacity 160ms; }
+.eve-ticket button::before { content: ""; position: absolute; inset: 2px; background: #93262a; opacity: 0; transition: opacity 160ms; mix-blend-mode: multiply; }
+.eve-ticket button:hover::before { opacity: 0.12; }
+.eve-ticket button:hover b { transform: translateY(-1.5px); }
+.eve-ticket button:active b { transform: translateY(1px) scale(0.97); }
+.eve-ticket button:focus-visible { box-shadow: 0 0 0 2px #93262a; }
+@keyframes eve-stamp { from { opacity: 0; transform: scale(1.7) translateY(-8px); } 60% { opacity: 1; } to { transform: none; } }
+.eve-drift.is-ticket { left: 4px; top: -13px; width: calc(100% - 134px); height: 240px; }
+@media (max-width: 639px) { .eve-ticket code { font-size: 12px; right: 128px; left: 20px; } .eve-ticket button { width: 98px; } }
+.eve-scarf { position: relative; z-index: 2; left: 50%; width: min(100vw, 1500px); height: 86px; margin: -4px 0 -26px; translate: -50% 0; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.55)); }
+.eve-scarf canvas { width: 100%; height: 100%; }
+@media (max-width: 899px) { .eve-scarf { -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); } }
+.eve-scarf + section { border-top: 0; }
+.eve-diary .is-wet { z-index: 1; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .eve-diary .is-page .is-tom .is-ink, .eve-diary .is-page [data-sink] .is-ink, .eve-diary .is-page [data-sink] .is-dry { animation: none; opacity: 0; transition: none; } }
+.eve-diary .is-spells > .is-more { margin: 7px 0 0 16px; font-size: 14px; color: #8a6a3a; }
+.eve-diary .is-spells > .is-unseen { margin-top: 5px; }
+.eve-diary .is-below .is-more { margin: 10px 0 0 16px; }
+/* Off the list. */
+@media (prefers-reduced-motion: no-preference) {
+  .eve-diary:is([data-spell="riddikulus"], [data-spell="engorgio"], [data-spell="reducio"], [data-spell="petrificus"], [data-spell="confundo"], [data-spell="levicorpus"], [data-spell="rictusempra"], [data-spell="aguamenti"], [data-spell="geminio"], [data-spell="crucio"]) .is-dry { display: inline-block; white-space: pre; }
+  .eve-diary[data-spell] .is-page, .eve-diary[data-spell] .is-hand { overflow: visible; }
+  .eve-diary[data-spell="riddikulus"] .is-dry { animation: eve-silly 2.9s 500ms cubic-bezier(0.3, 0, 0.3, 1) both; }
+  .eve-diary[data-spell="riddikulus"] .is-dry:nth-child(3n) { color: #b8324a; }
+  .eve-diary[data-spell="riddikulus"] .is-dry:nth-child(3n + 1) { color: #2f7a58; }
+  @keyframes eve-silly { 14% { transform: translateY(-16px) rotate(var(--r)) scale(1.4, 0.8); } 26% { transform: translateY(0) scale(1.5, 0.6); } 40% { transform: translateY(-24px) rotate(calc(var(--r) * -2)) scale(1.3); } 54% { transform: translateY(2px) rotate(var(--r)) scale(1.45, 0.65); } 70% { transform: translateY(-12px) rotate(calc(var(--r) * -1)) scale(1.2); } 88%, 100% { transform: none; } }
+  .eve-diary[data-spell="engorgio"] .is-hand > span { display: block; transform-origin: 0 0; animation: eve-big 2.6s 500ms cubic-bezier(0.34, 1.3, 0.5, 1) both; }
+  @keyframes eve-big { 22%, 70% { transform: scale(2.5); } 30% { transform: scale(2.34); } 38% { transform: scale(2.55); } 100% { transform: none; } }
+  .eve-diary[data-spell="reducio"] .is-hand > span { display: block; transform-origin: 0 20px; animation: eve-wee 2.6s 500ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  @keyframes eve-wee { 26%, 72% { transform: scale(0.26); } 100% { transform: none; } }
+  .eve-diary[data-spell="petrificus"] .is-page .is-dry { color: #77736e; text-shadow: 0 1px 0 #f6efdc, 0 -0.6px 0 #4c4944; transform-origin: 80% 82%; animation: eve-stiff 2.2s calc(700ms + var(--n) * 70ms) cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+  @keyframes eve-stiff { 26% { transform: none; } 48% { transform: rotate(88deg); animation-timing-function: ease-out; } 54% { transform: rotate(79deg); } 60% { transform: rotate(89deg); opacity: 1; } 100% { transform: translateY(290px) rotate(140deg); opacity: 0; } }
+  .eve-diary[data-spell="confundo"] .is-dry { animation: eve-muddle 2.7s 500ms cubic-bezier(0.45, 0, 0.3, 1) both; }
+  @keyframes eve-muddle { 24% { transform: translate(calc(var(--j) * 9), calc(var(--j) * -3)) rotate(calc(var(--r) * 2)); } 50% { transform: translate(calc(var(--j) * -7), calc(var(--j) * 4)) rotate(180deg); } 74% { transform: translate(calc(var(--j) * 5), 0) rotate(calc(180deg + var(--r))); } 100% { transform: rotate(360deg); } }
+  .eve-diary[data-spell="levicorpus"] .is-dry { transform-origin: 50% 80%; animation: eve-dangle 2.7s calc(420ms + var(--n) * 30ms) cubic-bezier(0.3, 0, 0.2, 1) both; }
+  @keyframes eve-dangle { 24% { transform: translateY(-14px) rotate(196deg); } 38% { transform: translateY(-12px) rotate(168deg); } 52% { transform: translateY(-13px) rotate(188deg); } 68% { transform: translateY(-12px) rotate(178deg); } 86%, 100% { transform: none; } }
+  .eve-diary[data-spell="rictusempra"] .is-dry { animation: eve-giggle 130ms calc(var(--n) * -37ms) linear 18; }
+  .eve-diary[data-spell="rictusempra"] .is-book { animation: eve-shudder 160ms 500ms linear 13; }
+  @keyframes eve-giggle { 25% { transform: translate(1px, -2px) rotate(6deg); } 75% { transform: translate(-1px, 2px) rotate(-6deg); } }
+  .eve-diary[data-spell="aguamenti"] .is-page .is-dry { transform-origin: 50% 0; animation: eve-washed 2.4s calc(420ms + var(--n) * 46ms) cubic-bezier(0.5, 0, 0.7, 1) both; }
+  @keyframes eve-washed { 20% { color: #3d56a8; filter: blur(0.6px); transform: scaleY(1.3); opacity: 1; } 100% { color: #6d86c8; filter: blur(5px); transform: translateY(150px) scale(0.8, 5); opacity: 0; } }
+  .eve-diary[data-spell="geminio"] .is-dry { animation: eve-doubled 2.6s 450ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+  @keyframes eve-doubled { 26%, 72% { text-shadow: 0 34px 0 #2b2256, 0 68px 0 rgb(43 34 86 / 0.75), 0 102px 0 rgb(43 34 86 / 0.45), 0 136px 0 rgb(43 34 86 / 0.2); color: #2b2256; } 0%, 100% { text-shadow: 0 0 0 #2b2256, 0 0 0 rgb(43 34 86 / 0.75), 0 0 0 rgb(43 34 86 / 0.45), 0 0 0 rgb(43 34 86 / 0.2); color: #2b2256; } }
+  .eve-diary[data-spell="crucio"] .is-book, .eve-diary[data-spell="bombarda"] .is-book { animation: eve-shudder 220ms 700ms linear 3; }
+  .eve-diary[data-spell="alohomora"] .is-book { animation: eve-shudder 380ms 500ms ease-out 1; }
+}
+.eve-diary:is([data-spell="aguamenti"], [data-spell="petrificus"]) [data-sink] .is-dry { transition: none; opacity: 1; }
+/* The bookplate. Pasted in the empty half of the code. */
+.eve-prince { position: absolute; top: 50%; right: 26px; width: 292px; height: 132px; margin-top: -66px; rotate: 2.2deg; cursor: pointer; outline: none; text-align: center; font: 400 27px/30px "Tom", cursive; color: #2b2256; transition: rotate 300ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.eve-prince:hover { rotate: 0.8deg; }
+.eve-prince:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--gold); }
+.eve-prince > canvas { position: absolute; inset: -14px; width: 320px; height: 160px; max-width: none; }
+.eve-prince > .is-hand { position: absolute; inset: 58px 0 auto; white-space: nowrap; }
+.eve-prince .is-name { position: relative; display: inline-block; }
+.eve-prince .is-old { opacity: 0.62; }
+.eve-prince .is-new { position: absolute; left: 50%; bottom: 17px; translate: -50% 0; rotate: -4deg; font-size: 25px; color: #a3202c; }
+.eve-prince svg { position: absolute; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.eve-prince .is-scratch { left: -3px; top: 5px; width: calc(100% + 6px); height: 20px; stroke: #a3202c; stroke-width: 1.8; }
+.eve-prince path { stroke-dasharray: 1; animation: eve-nib 520ms var(--at, 0ms) cubic-bezier(0.4, 0, 0.5, 1) both; }
+.eve-prince[data-wait] * { animation-play-state: paused !important; }
+@media (max-width: 767px) { .eve-prince { position: relative; top: 0; right: 0; display: block; margin: 22px auto 0; } }
+/* The points. */
+.eve-tally { display: flex; align-items: center; gap: 30px; padding: 48px 0 8px; border-top: 1px solid var(--line); font-family: var(--serif); }
+.eve-tally .eve-hourglass { width: 150px; height: 287px; flex: none; margin-left: -14px; cursor: pointer; }
+.eve-tally .is-card { flex: 1; min-width: 0; }
+.eve-tally header { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 4px; }
+.eve-tally h3 { display: flex; align-items: center; gap: 14px; }
+.eve-tally .is-score { font: 700 58px/0.9 "Sign", serif; background: linear-gradient(174deg, #fff3cd 8%, #e9bd66 38%, #a8752a 60%, #f0cd84 88%); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.6)); animation: eve-shout 520ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.eve-tally .is-to { font: italic 17px/1.1 var(--serif); color: var(--subtle); }
+.eve-tally .is-to b { display: block; font: 400 25px/1.05 var(--serif); font-style: normal; color: var(--foreground); }
+.eve-tally .is-grade { display: flex; align-items: center; gap: 9px; font: italic 16px/1 var(--serif); color: var(--subtle); }
+.eve-tally .is-grade b { display: grid; place-items: center; width: 40px; height: 40px; border: 1.6px solid #a3303a; border-radius: 50%; rotate: -11deg; font: 400 27px/1 "Tom", cursive; color: #d4525a; animation: eve-stamp 380ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.eve-tally .is-tray { position: relative; margin-top: 14px; }
+.eve-tally .is-tray > canvas { position: absolute; left: -20px; top: -14px; max-width: none; }
+.eve-tally li { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+.eve-tally li button { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; outline: none; }
+/* Tom writes well above his line, so this is where the ink is, not where the letter is. */
+.eve-tally li i { translate: -0.047em 0.27em; font: 400 20px/1 "Tom", cursive; color: #f0cd84; opacity: 0; scale: 0.7; transition: opacity 160ms, scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.eve-tally li button:hover i, .eve-tally li button:focus-visible i { opacity: 1; scale: 1; }
+.eve-tally li button:focus-visible { box-shadow: 0 0 0 1.5px var(--gold); }
+@keyframes eve-set { from { translate: 0 -26px; opacity: 0; } }
+.eve-tally .is-says { min-height: 24px; margin: 15px 0 0 6px; font: italic 18px/1.25 var(--serif); color: #c8b48e; }
+.eve-tally .is-says[data-found] { color: #efcf8e; }
+.eve-tally .is-says > span { display: block; animation: eve-breath 240ms both; }
+@keyframes eve-breath { from { opacity: 0; transform: translateY(3px); } }
+@media (max-width: 767px) { .eve-tally { flex-direction: column; gap: 14px; } .eve-tally .eve-hourglass { width: 120px; height: 230px; margin: 0; } .eve-tally .is-card { width: 334px; } .eve-tally .is-grade span { display: none; } }
+/* The turner. */
+.eve-turner { display: grid; justify-items: center; margin-top: 34px; cursor: pointer; outline: none; }
+.eve-turner canvas { width: 260px; height: 390px; transition: scale 260ms cubic-bezier(0.2, 1.4, 0.4, 1); transform-origin: 50% 8%; }
+.eve-turner:active canvas { scale: 0.985; }
+.eve-turner:focus-visible { box-shadow: 0 0 0 2px var(--gold); border-radius: 14px; }
+.eve-turner span { display: grid; justify-items: center; gap: 5px; margin-top: -14px; }
+.eve-turner b { font: 400 24px/1 var(--serif); color: var(--foreground); }
+.eve-turner i { font: italic 17px/1 var(--serif); color: var(--subtle); }
+.eve-turner:hover b { color: #f3cf7c; }
+/* Newsprint. */
+.eve-news > * { -webkit-mask: var(--worn, none) 0 0 / 256px; mask: var(--worn, none) 0 0 / 256px; }
+.eve-news { color: #241a12; text-shadow: 0 0 0.6px rgb(36 26 18 / 0.55); }
+.eve-news .is-part { margin-left: 1.5px; font-style: normal; font-family: "Bona", serif; }
+.eve-news .is-part sup, .eve-news .is-part sub { font-size: 0.68em; line-height: 0; vertical-align: baseline; position: relative; top: -0.36em; }
+.eve-news .is-part sub { top: 0.08em; }
+.eve-news .is-photo::after { background: radial-gradient(circle at 50% 50%, rgb(22 15 8 / 0.62) 0.62px, transparent 1.08px) 0 0 / 3.4px 3.4px, radial-gradient(circle at 50% 50%, rgb(22 15 8 / 0.62) 0.62px, transparent 1.08px) 1.7px 1.7px / 3.4px 3.4px; box-shadow: inset 0 0 40px rgb(20 14 6 / 0.5); }
+.eve-prince > .is-hand { inset: 66px 0 auto; }
+.eve-prince .is-new { bottom: 21px; font-size: 23px; }
+/* Charms, first year. */
+.eve-charms { position: relative; margin-top: -26px; }
+.eve-charms > canvas { display: block; }
+.eve-charms .is-desk { position: absolute; left: 50%; top: 14px; width: 700px; height: 430px; max-width: none; margin-left: -350px; pointer-events: none; }
+.eve-charms .is-stage { position: relative; width: 100%; height: 440px; margin-top: -30px; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.eve-charms .is-says { position: relative; min-height: 26px; margin-top: -14px; text-align: center; font: italic 19px/1.3 var(--serif); color: #e2cfa4; }
+.eve-charms .is-says > span { display: block; text-wrap: balance; animation: eve-breath 260ms both; }
+.eve-charms ul { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 26px; }
+.eve-charms li { rotate: var(--lean); transition: rotate 260ms cubic-bezier(0.3, 1.5, 0.5, 1), translate 260ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.eve-charms li:hover { rotate: 0deg; translate: 0 -5px; }
+.eve-charms li button { position: relative; display: grid; justify-items: center; align-content: end; width: 100%; height: 198px; padding-bottom: 17px; cursor: pointer; outline: none; box-shadow: 0 1px 1px rgb(0 0 0 / 0.4), 0 10px 18px -6px rgb(0 0 0 / 0.7); color: #2b1f16; }
+.eve-charms li button:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-charms li canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eve-charms svg { position: absolute; left: 50%; top: 29px; width: 92px; height: 92px; margin-left: -46px; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.eve-charms path { stroke: #2b2256; stroke-width: 4.4; }
+.eve-charms .is-faint { opacity: 0.2; }
+.eve-charms .is-ink { stroke-dasharray: 1; }
+.eve-charms circle { fill: #a3202c; }
+@media (prefers-reduced-motion: no-preference) { .eve-charms li button:is(:hover, :focus-visible) .is-ink { animation: eve-nib 1100ms cubic-bezier(0.45, 0, 0.3, 1) both; } }
+.eve-charms li b { position: relative; max-width: 128px; font: 400 17px/1.05 "Fell SC", serif; text-align: center; text-wrap: balance; }
+.eve-charms li i { position: relative; margin-top: 3px; font: italic 15px/1 var(--serif); color: #74592f; }
+@media (max-width: 639px) { .eve-charms .is-stage { height: 370px; } .eve-charms .is-desk { width: 100vw; margin-left: -50vw; height: 350px; } .eve-charms ul { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+
+.eve-tally .is-grade b { padding-top: 7px; }
+
+/* the ticket gets punched */
+.eve-ticket .is-one { transform-origin: 40% 50%; }
+.eve-ticket .is-air { position: absolute; right: -60px; top: -40px; width: calc(100% + 120px); height: 420px; max-width: none; pointer-events: none; z-index: 4; }
+.eve-ticket button b { text-align: center; line-height: 0.92; }
+.eve-ticket button b[data-on] { font-size: 23px; animation: eve-inked 340ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+@keyframes eve-inked { 0% { opacity: 0; scale: 1.12; } 100% { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .eve-ticket[data-nip] .is-one { animation: eve-nip 620ms both; }
+}
+@keyframes eve-nip {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.5); }
+  15% { transform: translateY(3px) rotate(0.75deg) skewY(0.35deg); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  38% { transform: translateY(-2.4px) rotate(-0.5deg); }
+  62% { transform: translateY(0.9px) rotate(0.2deg); }
+  100% { transform: none; }
+}
+
+/* ten of them, in a neater hand */
+.eve-diary .is-owner { top: 25px; }
+.eve-diary .is-spells { top: 103px; }
+.eve-diary .is-spells > p { margin-bottom: 4px; }
+.eve-diary .is-spells li b { font-size: 17.5px; line-height: 21.6px; background-position: 0 calc(100% - 2px); }
+.eve-diary .is-spells li i { font-size: 13px; }
+.eve-diary .is-spells li svg { top: 5px; }
+.eve-diary .is-spells > .is-more { margin-top: 5px; }
+.eve-diary .is-spells > .is-unseen { margin-top: 2px; }
+
+/* the clock */
+.eve-clock { position: relative; flex: none; margin: -4px -6px; border-radius: 50%; cursor: pointer; outline: none; }
+.eve-clock canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eve-clock .is-face { filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.55)) drop-shadow(0 20px 20px rgb(0 0 0 / 0.55)); }
+.eve-clock:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+/* The glass: you only know it's there because the window's in it. */
+.eve-who { margin-top: 10px; }
+.eve-who button { display: flex; align-items: center; width: calc(100% + 20px); height: 37px; margin: 0 -10px; padding: 0 10px; border-radius: 10px; white-space: nowrap; font-size: 14.5px; cursor: pointer; outline: none; transition: opacity 200ms; }
+.eve-who button:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-who:has([data-look]) button:not([data-look]) { opacity: 0.42; }
+.eve-who-name { font-weight: 500; }
+.eve-who-at { margin-left: auto; font: italic 400 17px/1 var(--serif); color: var(--subtle); transition: color 200ms; }
+.eve-who [data-look] .eve-who-at { color: var(--foreground); }
+.eve-who .is-peril.is-peril { color: #e0826c; }
+/* It lives behind the card, and comes out sideways. Where there's no sideways, it's held up over the row. */
+.eve-photo { position: absolute; z-index: -1; left: 100%; top: 0; width: 286px; height: 266px; transform-origin: 0 50%; pointer-events: none; font-family: var(--hand); filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.5)); will-change: transform; }
+.eve-photo[data-side="false"] { z-index: 6; left: auto; right: -14px; transform-origin: 45% 90%; }
+.eve-photo canvas { display: block; width: 100%; height: 100%; }
+.eve-who li { position: relative; }
+.eve-clock i { position: absolute; inset: 32px; border-radius: 50%; overflow: hidden; pointer-events: none; box-shadow: inset 0 0 0 0.5px rgb(255 240 210 / 0.25), inset 0 -10px 22px -10px rgb(255 214 150 / 0.24); }
+.eve-clock i::before { content: ""; position: absolute; inset: -12% 8% 46% -6%; border-radius: 50%; translate: calc(var(--gx, 0) * -9px) calc(var(--gy, 0) * -7px); background: linear-gradient(150deg, rgb(255 252 240 / 0.3), rgb(255 252 240 / 0.05) 62%, transparent 74%); -webkit-mask: radial-gradient(80% 92% at 72% 116%, transparent 70%, #000 71%); mask: radial-gradient(80% 92% at 72% 116%, transparent 70%, #000 71%); transition: translate 500ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* rules, on a wall */
+.eve-decrees { position: absolute; right: 100%; top: 26px; width: 330px; height: 900px; pointer-events: none; }
+.eve-decrees canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eve-decrees .is-press { width: 1px; height: 1px; opacity: 0; }
+.eve-decrees button { position: absolute; cursor: pointer; pointer-events: auto; outline: none; border-radius: 3px; }
+.eve-decrees button:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-decrees p { position: absolute; inset: 330px 24px auto 60px; text-align: center; rotate: -4deg; font: 500 25px/1 var(--hand); color: #d8c39c; opacity: 0; }
+.eve-decrees[data-down] p { opacity: 1; transition: opacity 700ms 2200ms; }
+@media (max-width: 1329px) { .eve-decrees { display: none; } }
+
+/* whatever's up in the air goes off into the dark, not behind a line */
+.eve-charms .is-stage { -webkit-mask: linear-gradient(transparent, #000 34px); mask: linear-gradient(transparent, #000 34px); }
+
+/* paper's lighter than a box: it goes a moment later, and further */
+@media (prefers-reduced-motion: no-preference) { .aloft .eve-prince { animation: eve-aloft-letter 5.2s 90ms cubic-bezier(0.4, 0, 0.3, 1) both; } }
+@keyframes eve-aloft-letter { 0%, 100% { transform: none; } 16% { transform: translate(5px, -36px) rotate(3.4deg); } 34% { transform: translate(-6px, -52px) rotate(-3deg); } 54% { transform: translate(6px, -41px) rotate(3.6deg); } 74% { transform: translate(-4px, -50px) rotate(-2.4deg); } 93% { transform: translate(3px, 2px) rotate(0.6deg); } }
+
+/* who did it */
+
+/* the points, polished */
+.eve-tally .is-tray > .is-live { pointer-events: none; }
+.eve-tally .is-tray { touch-action: pan-y; }
+.eve-tally .is-grade { cursor: pointer; outline: none; }
+.eve-tally .is-grade b { transition: rotate 240ms cubic-bezier(0.3, 1.5, 0.5, 1), scale 240ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.eve-tally .is-grade:is(:hover, :focus-visible) b { rotate: 2deg; scale: 1.1; }
+.eve-tally .is-grade:focus-visible { border-radius: 24px; box-shadow: 0 0 0 1.5px var(--gold); }
+.eve-tally .is-score { background-image: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.95) 50%, transparent 58%), linear-gradient(174deg, #fff3cd 8%, #e9bd66 38%, #a8752a 60%, #f0cd84 88%); background-size: 260% 100%, 100% 100%; background-position: 120% 0, 0 0; background-repeat: no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .eve-tally .is-score { animation: eve-shout 520ms cubic-bezier(0.2, 1.2, 0.4, 1) both, eve-gleam 7.4s 1s infinite; }
+}
+@keyframes eve-gleam { 0% { background-position: 120% 0, 0 0; } 22%, 100% { background-position: -40% 0, 0 0; } }
+
+/* ice, on each page of it */
+/* The cover. It knows you're there. */
+.eve-diary .is-out img { display: block; width: 100%; height: 100%; }
+.eve-diary .is-out::after { content: ""; position: absolute; inset: 0; opacity: 0; mix-blend-mode: plus-lighter; background: radial-gradient(10px 10px at 54.9% 21.2%, rgb(120 255 180 / 0.95), rgb(30 220 110 / 0.35) 45%, transparent), radial-gradient(10px 10px at 53.7% 23.8%, rgb(120 255 180 / 0.95), rgb(30 220 110 / 0.35) 45%, transparent), radial-gradient(46px 40px at 54% 22.5%, rgb(30 200 100 / 0.3), transparent); transition: opacity 500ms; }
+.eve-diary .is-out:is(:hover, :focus-visible)::after { opacity: 1; }
+/* The words go the way you'd expect. */
+@media (prefers-reduced-motion: no-preference) {
+  .eve-diary[data-spell="avada"] .is-dry { color: #1c7a3c; text-shadow: 0 0 9px rgb(70 255 130 / 0.9); }
+  .eve-diary[data-spell="avada"] [data-sink] .is-dry { display: inline-block; white-space: pre; transition: none; opacity: 1; color: #3a3630; text-shadow: none; transform-origin: 70% 82%; animation: eve-dead 2.5s calc(560ms + var(--n) * 50ms) cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+  .eve-diary[data-spell="expelliarmus"] .is-dry { color: #b3301c; text-shadow: 0 0 9px rgb(255 90 50 / 0.9); }
+}
+@keyframes eve-dead { 0% { transform: none; } 12% { transform: rotate(7deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); } 30% { transform: rotate(84deg) translateY(1px); animation-timing-function: ease-out; } 36% { transform: rotate(76deg); } 42%, 60% { transform: rotate(86deg); opacity: 1; } 100% { transform: rotate(86deg) translate(26px, 0); opacity: 0; } }
+
+/* Round eleven. The quill's drawn somewhere nobody looks, and the one you can see is made out of it, in strips. */
+.eve-diary .is-quill { inset: 0 auto auto 0; width: 400px; height: 150px; visibility: hidden; pointer-events: none; }
+.eve-diary .is-pen { position: absolute; z-index: 4; top: -300px; left: 50%; width: min(1240px, 100vw); height: 1120px; margin-left: calc(min(1240px, 100vw) / -2); pointer-events: none; }
+.eve-diary .is-pen > button { position: absolute; left: 0; top: 0; height: 56px; transform-origin: 0 0; pointer-events: auto; cursor: grab; outline: none; border-radius: 28px; touch-action: pan-y; }
+.eve-diary .is-pen > button[data-held] { cursor: none; }
+.eve-diary .is-pen > button:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+@media (max-width: 639px) { .eve-diary[data-open] .is-pen > button { display: none; } }
+.eve-diary .is-scrawl { pointer-events: none; }
+.eve-diary .is-corner { position: absolute; width: 0; height: 0; }
+.eve-diary[data-quill], .eve-diary[data-quill] * { cursor: none !important; }
+.eve-diary[data-drawn] textarea { caret-color: transparent; }
+.eve-colophon { display: grid; justify-items: center; padding: 74px 24px 84px; text-align: center; font-family: var(--serif); }
+.eve-colophon > p { font-size: 18px; color: var(--muted); }
+.eve-colophon > a { position: relative; display: block; width: min(640px, 100%); height: 146px; margin-top: 26px; outline: none; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.eve-colophon > a:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.eve-colophon canvas { position: absolute; left: 50%; top: 50%; width: calc(100% + 200px); max-width: 100vw; height: calc(100% + 220px); translate: -50% -50%; pointer-events: none; }
+.eve-colophon > .is-says { display: grid; margin-top: 16px; font-size: 17px; font-style: italic; color: var(--subtle); }
+.eve-colophon > .is-says span { grid-area: 1 / 1; transition: opacity 360ms, translate 360ms cubic-bezier(0.3, 0, 0.2, 1); }
+.eve-colophon > .is-says span:last-child, .eve-colophon > .is-says[data-moved] span:first-child { opacity: 0; translate: 0 5px; }
+.eve-colophon > .is-says[data-moved] span:last-child { opacity: 1; translate: none; transition-delay: 420ms; }

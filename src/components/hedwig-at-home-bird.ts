@@ -1519,30 +1519,11 @@ const EXTRAS: Record<Extra, (into: Mesh) => void> = {
   jumper: (m) => skin(m, KNIT, [-0.36, 0.18, -0.31], [0.36, 0.8, 0.31], 0.0145, PART.knit, KNIT),
 };
 
-function build() {
-  const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
-  if (!gl) return null;
-
-  const program = (vs: string, fs: string) => {
-    const p = gl.createProgram();
-    for (const [kind, text] of [
-      [gl.VERTEX_SHADER, vs],
-      [gl.FRAGMENT_SHADER, fs],
-    ] as const) {
-      const s = gl.createShader(kind)!;
-      gl.shaderSource(s, text);
-      gl.compileShader(s);
-      gl.attachShader(p, s);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) || gl.getAttachedShaders(p)!.map((s) => gl.getShaderInfoLog(s)).join("\n"));
-    const names = new Map<string, WebGLUniformLocation | null>();
-    return { p, at: (name: string) => (names.has(name) ? names.get(name)! : (names.set(name, gl.getUniformLocation(p, name)), names.get(name)!)) };
-  };
-  const clay = program(CLAY, PAINT_CLAY);
-  const blade = program(BLADE, PAINT_BLADE);
-
+/** What can be asked for, and it's all sums: no canvas, no page. So it can be done somewhere else. */
+export type BirdAsk = { kind: "base" } | { kind: "extra"; name: Extra } | { kind: "coat"; guise: Guise };
+type Base = { v: Float32Array; i: Uint32Array; skull: number; mouth: number; shut: number };
+type Piece = { v: Float32Array; i: Uint32Array };
+function base(): Base {
   // The parts that keep their shape.
   const mesh = { v: [] as number[], i: [] as number[] };
   const wings: Sdf = (x, y, z) => WING(x, y, Math.abs(z));
@@ -1573,13 +1554,85 @@ function build() {
     mesh.v.push(...c);
   }
   for (let k = 0; k < from.length; k += 3) mesh.i.push(from[k] + count, from[k + 2] + count, from[k + 1] + count);
+  return { v: new Float32Array(mesh.v), i: new Uint32Array(mesh.i), skull, mouth, shut };
+}
+export function makePart(ask: BirdAsk): Base | Piece | Float32Array {
+  if (ask.kind === "base") return base();
+  if (ask.kind === "coat") return fledge(ask.guise);
+  const made = { v: [] as number[], i: [] as number[] };
+  EXTRAS[ask.name](made);
+  return { v: new Float32Array(made.v), i: new Uint32Array(made.i) };
+}
+type Hired = <T>(ask: BirdAsk, rank?: number) => Promise<T>;
+let hired: Hired | null = null;
+/** Somebody else to do the sums. Until they're done, there's no bird, but nothing's held up either. */
+export const hireForBirds = (who: Hired) => void (hired = who);
+const parts = new Map<string, unknown>();
+/** One of them, or null if it's on its way. */
+function part<T>(ask: BirdAsk): T | null {
+  const key = JSON.stringify(ask);
+  if (parts.has(key)) return parts.get(key) as T | null;
+  if (!hired) parts.set(key, makePart(ask));
+  else {
+    parts.set(key, null);
+    hired<T>(ask).then(
+      (out) => parts.set(key, out),
+      // It couldn't be done there, so it's done here.
+      () => parts.set(key, makePart(ask)),
+    );
+  }
+  return parts.get(key) as T | null;
+}
 
+/** The studio's lamps take a while to warm up: seconds, the first time a browser sees them. Nobody waits for that. */
+function rig() {
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  // Asked for before anything's linked: only the ones linked after it can be checked on without waiting.
+  const quick = gl.getExtension("KHR_parallel_shader_compile");
+
+  const program = (vs: string, fs: string) => {
+    const p = gl.createProgram();
+    for (const [kind, text] of [
+      [gl.VERTEX_SHADER, vs],
+      [gl.FRAGMENT_SHADER, fs],
+    ] as const) {
+      const s = gl.createShader(kind)!;
+      gl.shaderSource(s, text);
+      gl.compileShader(s);
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    const names = new Map<string, WebGLUniformLocation | null>();
+    return { p, at: (name: string) => (names.has(name) ? names.get(name)! : (names.set(name, gl.getUniformLocation(p, name)), names.get(name)!)) };
+  };
+  const clay = program(CLAY, PAINT_CLAY);
+  const blade = program(BLADE, PAINT_BLADE);
+
+  const since = performance.now();
+  let fine = false;
+  /** Are they lit yet? Asking too early is what stops the page, so it only asks if it can without. */
+  const lit = () => {
+    if (fine) return true;
+    if (hired) {
+      if (quick ? [clay, blade].some(({ p }) => !gl.getProgramParameter(p, quick.COMPLETION_STATUS_KHR)) : performance.now() - since < 400) return false;
+    }
+    for (const { p } of [clay, blade])
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) || gl.getAttachedShaders(p)!.map((s) => gl.getShaderInfoLog(s)).join("\n"));
+    return (fine = true);
+  };
+  return { canvas, gl, clay, blade, lit };
+}
+
+function build({ canvas, gl, clay, blade }: NonNullable<ReturnType<typeof rig>>, mesh: Base) {
+  const { skull, mouth, shut } = mesh;
   const clayVao = gl.createVertexArray();
-  const store = (mesh: { v: number[]; i: number[] }) => {
+  const store = (mesh: Piece) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.v), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.v, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(mesh.i), gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.i, gl.STATIC_DRAW);
     [3, 3, 3, 2].forEach((n, k) => {
       gl.enableVertexAttribArray(k);
       gl.vertexAttribPointer(k, n, gl.FLOAT, false, STRIDE * 4, k * 12);
@@ -1593,8 +1646,8 @@ function build() {
   const fetch_ = (name: Extra) => {
     let it = wardrobe.get(name);
     if (!it) {
-      const made = { v: [] as number[], i: [] as number[] };
-      EXTRAS[name](made);
+      const made = part<Piece>({ kind: "extra", name });
+      if (!made) return null;
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       store(made);
@@ -1636,7 +1689,8 @@ function build() {
   const coat = (guise: Guise) => {
     let it = coats.get(guise);
     if (!it) {
-      const laid = fledge(guise);
+      const laid = part<Float32Array>({ kind: "coat", guise });
+      if (!laid) return null;
       const [round, long] = [8, 6];
       const at: number[] = [];
       const faces: number[] = [];
@@ -1683,9 +1737,37 @@ function build() {
 }
 
 let studio: ReturnType<typeof build> | undefined;
+let lamps: ReturnType<typeof rig> | undefined;
+let opening = 0;
+/** Even asking for the studio can take a second or two, in a browser that's only just started. So the page is let on first. */
+const early = () => {
+  if (!hired) return false;
+  if (!opening) {
+    opening = 1;
+    const go = () => window.setTimeout(() => (opening = 2), 30);
+    const late = window.setTimeout(go, 1500);
+    try {
+      new PerformanceObserver((l, o) => {
+        if (!l.getEntries().some((e) => e.name === "first-contentful-paint")) return;
+        o.disconnect();
+        clearTimeout(late);
+        go();
+      }).observe({ type: "paint", buffered: true });
+    } catch {
+      go();
+    }
+  }
+  return opening < 2;
+};
+/** The studio, or null if there isn't one, or if it isn't ready. */
 function open() {
-  if (studio?.gl.isContextLost()) studio = undefined;
-  return (studio ??= build());
+  if (lamps?.gl.isContextLost()) lamps = studio = undefined;
+  if (studio) return studio;
+  if (early()) return null;
+  lamps ??= rig();
+  const mesh = lamps && part<Base>({ kind: "base" });
+  if (!lamps || !mesh || !lamps.lit()) return null;
+  return (studio = build(lamps, mesh));
 }
 
 /** Where the key light sees the bird from. */
@@ -2125,25 +2207,35 @@ export interface Surroundings {
  */
 /** What it's made of, besides pigeon. */
 const pieces = (guise: Guise) => [guise.owl && "owl", guise.raptor && "raptor", guise.crown, ...(guise.wears ?? [])].filter((x): x is Extra => !!x);
-const ready = new WeakMap<Guise, number>();
-/** Makes one more piece of a bird before it's needed. They take a moment each. True while there's more to make. */
+/** Everything a bird needs, or null while some of it's still being made. */
+const dressed = (it: NonNullable<ReturnType<typeof open>>, guise?: Guise) => {
+  const extras = guise ? pieces(guise).map(it.fetch) : [];
+  const coat = guise?.coat ? it.coat(guise) : undefined;
+  return coat === null || extras.includes(null) ? null : { extras: extras as Exclude<(typeof extras)[number], null>[], coat };
+};
+/** The lamps can be a while. What it's going to wear can be made in the meantime. */
+const ahead = (guise?: Guise) => {
+  if (!guise || !lamps || !hired) return;
+  for (const name of pieces(guise)) part({ kind: "extra", name });
+  if (guise.coat) part({ kind: "coat", guise });
+};
+/** Whether the page has had its turn yet. */
+export const settledIn = () => !early();
+/** Has a bird made before it's needed. They take a moment each. True until it's done. */
 export function prepareBird(plumage: Plumage) {
   const it = open();
-  const { guise } = plumage;
-  if (!it || !guise) return false;
-  const all = pieces(guise);
-  const n = ready.get(guise) ?? 0;
-  if (n < all.length) it.fetch(all[n]);
-  else if (n === all.length && guise.coat) it.coat(guise);
-  ready.set(guise, n + 1);
-  return n < all.length;
+  if (!it) ahead(plumage.guise);
+  return !it || !dressed(it, plumage.guise);
 }
 
+/** Draws one. False if it can't yet, and then what was there before is left alone. */
 export function drawBird(ctx: CanvasRenderingContext2D, plumage: Plumage, poses: Pose[], size: number, x: number, y: number, unit: number, about: Surroundings = {}) {
   const it = open();
-  if (!it) return;
-  const { gl, canvas, clay, blade } = it;
   const guise = plumage.guise;
+  const worn = it && dressed(it, guise);
+  if (!it) ahead(guise);
+  if (!it || !worn) return false;
+  const { gl, canvas, clay, blade } = it;
   unit *= (guise?.size ?? 1) * poses[0].size;
   if (guise) {
     const { small = 0, look: [lid, slant] = [0, 0] } = guise;
@@ -2208,8 +2300,7 @@ export function drawBird(ctx: CanvasRenderingContext2D, plumage: Plumage, poses:
     gl.uniform4f(at("uDish"), ...(guise?.dish ?? ([0, 0, 0, guise?.raptor ? 9 : 0] as const)));
     gl.uniform4f(at("uOwl"), guise?.owl ? 1 : 0, ...(guise?.marks ?? ([0, 0, 0] as const)));
   }
-  const extras = guise ? pieces(guise).map(it.fetch) : [];
-  const coat = guise?.coat && it.coat(guise);
+  const { extras, coat } = worn;
   const pass = (dark: number) => {
     gl.useProgram(clay.p);
     gl.uniform1f(clay.at("uPass"), dark);
@@ -2251,4 +2342,5 @@ export function drawBird(ctx: CanvasRenderingContext2D, plumage: Plumage, poses:
     ctx.drawImage(canvas, 0, 0, px, px, 0, 0, size, size);
   }
   ctx.restore();
+  return true;
 }

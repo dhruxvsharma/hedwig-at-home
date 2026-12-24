@@ -10,6 +10,7 @@ import { drawBird, drawFluff, PLUMAGE, type Foot, type Plumage } from "./hedwig-
 import { Departure, LEFT, Pigeon, RIGHT, Spring, TEMPER } from "./hedwig-at-home-life";
 import { bend, drawLetter, FLAT, flapDepth, flapTip, prepareLetter, resetType, STATIONERY, type LetterPose, type Words } from "./hedwig-at-home-letter";
 import { sfx, sounds } from "./hedwig-at-home-sound";
+import "./hedwig-at-home-bench";
 
 /** Where the invite is. This is what you set; the pigeon catches up in its own time. */
 export type HedwigAtHomeStatus = "idle" | "sent" | "accepted" | "returned";
@@ -19,7 +20,7 @@ export type HedwigAtHomePaper = keyof typeof STATIONERY;
 export type HedwigAtHomeBird = keyof typeof PLUMAGE;
 
 /** The bird that suits each paper. */
-const SUITS: Record<HedwigAtHomePaper, HedwigAtHomeBird> = { ivory: "blue", parchment: "red", bluebell: "white", umber: "brown", midnight: "green" };
+const SUITS: Record<HedwigAtHomePaper, HedwigAtHomeBird> = { ivory: "blue", parchment: "red", bluebell: "white", umber: "brown", midnight: "green", school: "snowy" };
 
 export interface HedwigAtHomeProps extends Omit<React.ComponentProps<"button">, "children"> {
   /** Written on the envelope, by hand. Its text is what's used, and it names the button. */
@@ -47,6 +48,8 @@ export interface HedwigAtHomeProps extends Omit<React.ComponentProps<"button">, 
   bird?: HedwigAtHomeBird;
   /** Play the paper, the wings and the coo. */
   sound?: boolean;
+  /** A picture of it to be going on with, until it's been made. 60px wider each side than the button, 130 above it and 40 below. */
+  poster?: string;
   /** The pigeon has left with the letter. */
   onDepart?: () => void;
   /** The pigeon is back, and the reply is open. */
@@ -179,6 +182,7 @@ export function HedwigAtHome({
   paper = "ivory",
   bird,
   sound = false,
+  poster,
   onDepart,
   onArrive,
   onClick,
@@ -196,6 +200,8 @@ export function HedwigAtHome({
   const [size, setSize] = React.useState({ width: 252, height: 100 });
   /** No WebGL here, so it has to be a plainer button. */
   const [plain, setPlain] = React.useState(false);
+  /** The real one's there, so the picture of it can go. */
+  const [shown, setShown] = React.useState(false);
 
   const buttonRef = React.useRef<HTMLButtonElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
@@ -324,13 +330,18 @@ export function HedwigAtHome({
     let pressed = "";
     let slipped = "";
     let made = "";
+    /** The last one that was made all the way through, and whether this one still has to be. */
+    let whole = "";
+    let waiting = true;
     let ahead = 0;
     /** Makes the rest of the letter while nothing else is happening. */
     const prepare = (more: () => boolean) => {
       const idly = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 60));
       ahead = idly(() => {
         ahead = 0;
-        if (!gone && more()) prepare(more);
+        if (gone || !more()) return;
+        // Somebody else is making it, most likely. No need to keep asking.
+        ahead = window.setTimeout(() => prepare(more), 40);
       });
     };
     let turnedFrom: Phase = "accepted";
@@ -428,20 +439,30 @@ export function HedwigAtHome({
         const what = [live.current.paper, live.current.plumage, width, height, dpr, JSON.stringify(words)].join();
         // It's only drawn when something about it has changed.
         const now = `${what}|${Object.values(letter).map((v: number) => v.toFixed(3)).join()}`;
+        const { plumage } = live.current;
         if (now !== pressed && phase !== "away") {
-          pressed = now;
-          if (!drawLetter(fit(el), kit, live.current.plumage, width, height, words, letter, view)) setPlain(true);
-          if (stage.current) stage.current.style.opacity = "1";
-          const { plumage } = live.current;
-          if (!ahead && made !== what) {
-            made = what;
-            prepare(() => what === made && prepareLetter(kit, plumage, width, height, words, view));
+          const drew = drawLetter(fit(el), kit, plumage, width, height, words, letter, view);
+          if (drew !== null) pressed = now;
+          if (drew === false) {
+            setPlain(true);
+            whole = what;
+          }
+          if (drew !== null && stage.current && stage.current.style.opacity !== "1") {
+            stage.current.style.opacity = "1";
+            // It comes in over the picture, and only then does the picture go.
+            window.setTimeout(() => !gone && setShown(true), 340);
           }
         }
-        if (under && slipped !== what) {
-          slipped = what;
-          drawLetter(fit(slip), kit, live.current.plumage, width, height, words, FLAT, view, true);
+        if (!ahead && made !== what) {
+          made = what;
+          prepare(() => {
+            const more = what === made && prepareLetter(kit, plumage, width, height, words, view);
+            if (!more) whole = what;
+            return more;
+          });
         }
+        waiting = whole !== what;
+        if (under && slipped !== what && drawLetter(fit(slip), kit, plumage, width, height, words, FLAT, view, true) !== null) slipped = what;
       }
       if (featherRef.current) {
         const f = featherRef.current;
@@ -1250,7 +1271,7 @@ export function HedwigAtHome({
         letter.weight = body.alpha;
         paint();
         draw();
-        if (timed) tick();
+        if (timed || waiting) tick();
         return;
       }
 
@@ -1268,7 +1289,8 @@ export function HedwigAtHome({
           room: room(),
         });
         button.style.zIndex = pigeon.loose ? "20" : "";
-        if (phase === "ready" && want.current !== "idle") {
+        // It sets off when there's a whole letter to go with.
+        if (phase === "ready" && want.current !== "idle" && !waiting) {
           Object.assign(start, { x: body.x, y: body.y });
           pigeon.attend();
           go("sending");
@@ -1572,6 +1594,9 @@ export function HedwigAtHome({
         </span>
         <span ref={printRef} hidden style={{ fontFamily: PRINT }} />
 
+        {poster && !shown && !plain && phase === "ready" && (
+          <img src={poster} alt="" aria-hidden decoding="sync" className="pointer-events-none absolute -top-[130px] -left-[60px] h-[calc(100%+170px)] w-[calc(100%+120px)] max-w-none" />
+        )}
         <span ref={stage} aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={{ opacity: 0 }}>
           {/* The slip it leaves behind, then the letter lying on it. */}
           <canvas ref={slipRef} className="absolute max-w-none opacity-0" style={sheet} />

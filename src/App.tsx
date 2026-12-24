@@ -6,8 +6,36 @@ import { drawLetter, FLAT, prepareLetter, STATIONERY, type LetterPose, type Word
 import { sfx, sounds } from "@/components/hedwig-at-home-sound";
 import { cn } from "@/lib/utils";
 import papers from "./assets/papers.webp";
+import { Bar } from "./bar";
 import { useMischief } from "./owls/mischief";
-import { Closing, unroll, useWool, Winter } from "./owls/owls";
+import { unroll, useWool } from "./owls/owls";
+import { Shower, sortPost } from "./eve/eve";
+import { Clock, PLACES as AT } from "./eve/clock";
+import { Photograph } from "./eve/photograph";
+import { Prowler } from "./eve/map";
+import { Title } from "./eve/title";
+import { Ruled, Tag } from "./eve/cues";
+import { Colophon } from "./eve/foot";
+import { Decrees } from "./eve/decrees";
+import { Diary } from "./eve/diary";
+import { Erised, Geminio } from "./eve/extras";
+import { Award } from "./eve/glass";
+import { Tally } from "./eve/tray";
+import { Turner } from "./eve/turner";
+import helloOwl from "./assets/hello-owl.webp";
+import helloPhone from "./assets/hello-owl-phone.webp";
+import helloTablet from "./assets/hello-owl-tablet.webp";
+import helloSealed from "./assets/hello-sealed.webp";
+import helloPigeon from "./assets/hello-pigeon.webp";
+import { find, set as tell, useCurtain, useEggs } from "./eve/store";
+import { Perch } from "./eve/perch";
+import { Practice } from "./eve/practice";
+import { Prince } from "./eve/prince";
+import { Sleeper } from "./eve/sleeper";
+import { Scarf } from "./eve/scarf";
+import { Drift, Lights, Snow } from "./eve/weather";
+import { DailyPigeon, Margin, MARGINS, nox, Snitch, Sorted, Sorting, useSpells } from "./eve/eggs";
+import { POST } from "./eve/flung";
 
 const REPO = "https://github.com/dhruxvsharma/hedwig-at-home";
 const INSTALL = "npx shadcn@latest add https://raw.githubusercontent.com/dhruxvsharma/hedwig-at-home/main/public/r/hedwig-at-home.json";
@@ -205,6 +233,10 @@ const SAY_OWLS: typeof SAY = {
   turning: "a fresh letter",
 };
 
+/** The letter always seems to know where you are. */
+const [WHEREABOUTS, HELLO] = matchMedia("(max-width: 700px)").matches ? ["The Phone under the Pillow", helloPhone] : matchMedia("(pointer: coarse)").matches ? ["The Tablet in the Bath", helloTablet] : ["The Laptop on the Sofa", helloOwl];
+const PLEADING = ["it came back. it brought a friend", "you did say no. they’ve sent some more", "it’s easier if you just say yes"];
+
 /** After dark they answer to something grander. */
 const grander = (words: string, owls: boolean) => (owls ? words.replace(/pigeon/g, "owl") : words);
 
@@ -236,10 +268,26 @@ function Stage({ letter, onLetter, bird, landed, onNear, onBird, sound, owls }: 
   const phase = usePhase(button);
   const [ask, answer] = useReply();
   const [answered, setAnswered] = useState(false);
+  // How often you've said no since you last said yes.
+  const [noes, setNoes] = useState(0);
+  const refused = useRef(false);
+  useEffect(() => {
+    if (phase !== "returned" && phase !== "accepted") return;
+    if (phase === "accepted") return setNoes(0);
+    if (!refused.current) return;
+    refused.current = false;
+    setNoes((n) => n + 1);
+  }, [phase]);
+  useEffect(() => {
+    if (owls && noes > 1) find("letters");
+  }, [owls, noes]);
   const waiting = (phase === "away" || phase === "sending") && !answered;
+  const up = useCurtain();
   const stage = (
-    <div className={cn("relative isolate grid h-[640px] place-items-center", owls ? "pointer-events-none h-[660px] *:pointer-events-auto" : "bg-[radial-gradient(56%_52%_at_50%_50%,var(--pool),transparent),linear-gradient(to_bottom,transparent_60%,var(--edge))]")}>
-      {!owls && (
+    <div className={cn("relative isolate grid h-[640px] place-items-center", owls ? "eve-stage" : "bg-[radial-gradient(56%_52%_at_50%_50%,var(--pool),transparent),linear-gradient(to_bottom,transparent_60%,var(--edge))]")}>
+      {owls && up && <Lights away={phase === "away"} />}
+      {owls && <Prowler />}
+      {(
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 max-sm:hidden">
           <div className="rule-x absolute inset-x-0 top-[calc(50%-50px)]" />
           <div className="rule-x absolute inset-x-0 top-[calc(50%+50px)]" />
@@ -247,6 +295,7 @@ function Stage({ letter, onLetter, bird, landed, onNear, onBird, sound, owls }: 
           <div className="rule-y absolute inset-y-0 left-[calc(50%+130px)]" />
         </div>
       )}
+      {owls && <Tag />}
       {!owls && (
         <>
           <Note className="absolute top-[104px] left-9 -rotate-6 max-md:hidden">
@@ -261,28 +310,33 @@ function Stage({ letter, onLetter, bird, landed, onNear, onBird, sound, owls }: 
           </Note>
         </>
       )}
+      {owls && <Shower list={POST[Math.min(noes, 3)]} />}
+      <div className="relative z-10">
       <HedwigAtHome
         ref={button}
         paper={letter.paper}
         bird={landed}
         sound={sound}
         className="w-65"
-        {...(owls && { smallPrint: { invite: "By owl, allegedly" }, acceptedLabel: "They’re a wizard" })}
+        poster={letter !== LETTERS[0] ? undefined : owls ? (landed === "snowy" ? HELLO : undefined) : landed === letter.bird ? helloPigeon : undefined}
+        {...(owls && { smallPrint: { invite: WHEREABOUTS }, acceptedLabel: "They’re a wizard" })}
         onSend={() => {
           setAnswered(false);
           return ask(15000);
         }}
       />
-      <div className={cn("absolute inset-x-0 flex flex-col items-center px-6", owls ? "top-[calc(50%+66px+122*var(--k))] gap-3" : "top-[calc(50%+84px)] gap-6")}>
-        <p key={phase} className={cn("rise text-subtle", owls ? "font-(family-name:--serif) text-[14px] italic" : "font-mono text-[12.5px]")}>
-          {(owls ? SAY_OWLS : SAY)[phase]}
+      {owls && <Drift bare={phase !== "ready"} under={button} className="eve-drift is-perch" />}
+      </div>
+      <div className={cn("absolute inset-x-0 flex flex-col items-center px-6", "z-10 top-[calc(50%+84px)]", owls ? "gap-5" : "gap-6")}>
+        <p key={phase} className={cn("rise text-subtle", owls ? "font-(family-name:--serif) text-[20px] italic" : "font-mono text-[12.5px]")}>
+          {owls && noes > 0 && (phase === "returned" || phase === "ready") ? PLEADING[Math.min(noes, 3) - 1] : (owls ? SAY_OWLS : SAY)[phase]}
         </p>
         <div className="grid *:col-start-1 *:row-start-1 *:justify-self-center">
           <div className={cn("transition-[opacity,translate] duration-300", phase !== "ready" && "pointer-events-none translate-y-1 opacity-0")} inert={phase !== "ready"}>
             {/* Everything under the button keeps between the two guides, the way the button does. */}
             <Papers letter={letter} onLetter={onLetter} className="*:w-11" />
             <div className="mt-2" onPointerEnter={onNear} onFocus={onNear}>
-              <Carrier bird={bird} onBird={onBird} among={owls ? OWLS : EVERYONE} />
+              <Carrier bird={bird} onBird={onBird} among={owls ? OWLS : FLOCK} />
             </div>
           </div>
           {/* You get to play the teammate, too. */}
@@ -299,6 +353,8 @@ function Stage({ letter, onLetter, bird, landed, onNear, onBird, sound, owls }: 
                 type="button"
                 onClick={() => {
                   setAnswered(true);
+                  refused.current = kind === "no";
+                  if (owls && kind === "no") void sortPost();
                   answer(kind);
                 }}
                 className="chip h-9 cursor-pointer rounded-[10px] px-3.5 text-[13.5px] font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
@@ -311,18 +367,7 @@ function Stage({ letter, onLetter, bird, landed, onNear, onBird, sound, owls }: 
       </div>
     </div>
   );
-  if (!owls) return stage;
-  return (
-    <div ref={hero} className="owls-hero">
-      <Winter hero={hero} phase={phase} />
-      <h1 className="owls-title">
-        <span>Hedwig </span>
-        <span>at Home</span>
-      </h1>
-      {/* So the letter's standing on the books. */}
-      <div className="pt-[calc(var(--crest)-372px)]">{stage}</div>
-    </div>
-  );
+  return stage;
 }
 
 /* ------------------------------------------------------------------ in place */
@@ -337,6 +382,90 @@ const initials = (n: string) =>
     .split(" ")
     .map((w) => w[0])
     .join("");
+
+const WHO = [
+  { name: "Dhruv Sharma", tint: "#a9452f", place: 1, long: 51, at: "Making tea" },
+  { name: "Vrindaa Talwar", tint: "#2f6354", place: 0, long: 53, at: "Home" },
+  { name: "Claude", tint: "#4c4a8a", place: 5, long: 52, at: "Mortal peril" },
+  { name: "Codex", tint: "#8a6420", place: 3, long: 50, at: "Lost" },
+];
+/** If you ask. */
+function Household({ sound }: { sound: boolean }) {
+  const [codex, setCodex] = useState(3);
+  const [nudge, setNudge] = useState<{ i: number; n: number }>();
+  // It's happened before. They were only on a ladder.
+  const [peril, setPeril] = useState(false);
+  useEffect(() => {
+    if (!peril) return;
+    const t = window.setTimeout(() => setPeril(false), 3400);
+    return () => clearTimeout(t);
+  }, [peril]);
+  // Click one and they'll get up and go somewhere else. Codex you've got to write to.
+  const [gone, setGone] = useState<Record<string, number>>({});
+  const [look, setLook] = useState(-1);
+  const album = useRef<HTMLDivElement>(null);
+  // A finger doesn't leave. It just turns up somewhere else.
+  useEffect(() => {
+    if (look < 0) return;
+    const away = (e: PointerEvent) => !(e.target as Element).closest(".eve-who") && setLook(-1);
+    addEventListener("pointerdown", away);
+    return () => removeEventListener("pointerdown", away);
+  }, [look]);
+  const who = WHO.map((w) => ({ ...w, place: peril ? 5 : w.name === "Codex" ? codex : (gone[w.name] ?? w.place) }));
+  // If there's more than one of them somewhere, they shove up.
+  const hands = who.map((w, i) => {
+    const there = who.filter((o) => o.place === w.place);
+    const off = there.length > 1 ? (there.indexOf(w) - (there.length - 1) / 2) * Math.min(0.48, 0.87 / (there.length - 1)) : 0;
+    return { off, name: ["DS", "VT", "Cl", "Cx"][i], tint: w.tint, place: w.place, long: w.long };
+  });
+  return (
+    <div ref={album} className="eve-album relative isolate mx-auto sm:w-[660px]">
+      <Photograph row={look} place={look < 0 ? 0 : who[look].place} album={album} />
+      <div className="card snowed relative rounded-[22px] p-7 pl-6">
+        <Drift seed={8} deep={11} loose className="eve-drift is-wide" />
+        <div className="flex items-center gap-6 max-sm:flex-col">
+          <Clock nudge={nudge} onPeril={() => setPeril(true)} hands={hands} />
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[25px] leading-none">The household</h3>
+            <ul className="eve-who" onPointerLeave={(e) => e.pointerType === "mouse" && setLook(-1)}>
+              {who.map((p, i) => (
+                <li key={p.name}>
+                  <button
+                    type="button"
+                    data-look={look === i || undefined}
+                    aria-label={`${p.name}: ${AT[p.place]}`}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== "mouse") return;
+                      setLook(i);
+                      setNudge({ i, n: Date.now() });
+                    }}
+                    onFocus={(e) => e.currentTarget.matches(":focus-visible") && setLook(i)}
+                    onBlur={() => setLook(-1)}
+                    onClick={() => {
+                      if (look !== i) return setLook(i);
+                      if (p.name !== "Codex" && !peril) setGone({ ...gone, [p.name]: (p.place + 1) % AT.length });
+                      else setNudge({ i, n: Date.now() });
+                    }}
+                  >
+                    <span className={cn("eve-who-name", i === 3 && codex && "text-muted")}>{p.name}</span>
+                    <span key={p.place} className={cn("eve-who-at rise", p.place === 5 && "is-peril")}>
+                      {AT[p.place]}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="relative mt-[84px]">
+              <HedwigAtHome className="w-full" bird="scruffy" paper="parchment" disabled={codex === 0} acceptedLabel="Codex is home" smallPrint={{ invite: "Wherever They Are" }} sound={sound} onDepart={() => setCodex(2)} onArrive={() => setCodex(0)} onSend={() => new Promise((r) => setTimeout(r, 9000))}>
+                Invite Codex
+              </HedwigAtHome>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function Team({ sound, owls }: { sound: boolean; owls: boolean }) {
   const [joined, setJoined] = useState(0);
@@ -426,6 +555,8 @@ const SIDES: { name: string; pose: Partial<LetterPose> }[] = [
 function Closeup({ letter, bird, sound }: { letter: (typeof LETTERS)[number]; bird: HedwigAtHomeBird; sound: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [side, setSide] = useState(1);
+  /** Drawn, so the picture of it that was there instead can go. */
+  const [drawn, setDrawn] = useState(false);
   const live = useRef({ side, letter, bird });
   live.current = { side, letter, bird };
   const wake = useRef(() => {});
@@ -443,13 +574,14 @@ function Closeup({ letter, bird, sound }: { letter: (typeof LETTERS)[number]; bi
     let ready = false;
     let gone = false;
     let made = "";
+    let there = false;
     let making = "";
     // It's a lot of letter at this size. Made a sheet at a time as you come down the page, so nothing stops while it is.
     const idly = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 60));
     const make = (what: string, more: () => boolean) =>
       idly(() => {
         if (gone || making !== what) return;
-        if (more()) return void make(what, more);
+        if (more()) return void window.setTimeout(() => make(what, more), 50);
         made = what;
         making = "";
         canvas.style.opacity = "1";
@@ -498,7 +630,10 @@ function Closeup({ letter, bird, sound }: { letter: (typeof LETTERS)[number]; bi
         canvas.width = w;
         canvas.height = h;
       }
-      drawLetter(ctx, STATIONERY[l.paper], who, 252, 100, WORDS, pose, view);
+      if (drawLetter(ctx, STATIONERY[l.paper], who, 252, 100, WORDS, pose, view) !== null && !there) {
+        there = true;
+        window.setTimeout(() => !gone && setDrawn(true), 340);
+      }
       if (moving) wake.current();
     };
     wake.current = () => {
@@ -524,7 +659,7 @@ function Closeup({ letter, bird, sound }: { letter: (typeof LETTERS)[number]; bi
         wake.current();
         coming.disconnect();
       },
-      { rootMargin: "320px" },
+      { rootMargin: "1800px 0px" },
     );
     coming.observe(canvas);
     const size = new ResizeObserver(() => wake.current());
@@ -548,8 +683,9 @@ function Closeup({ letter, bird, sound }: { letter: (typeof LETTERS)[number]; bi
   };
   return (
     <div>
-      <button type="button" aria-label="Turn the letter over" onClick={() => turn((side + 1) % SIDES.length)} className="block w-full cursor-pointer rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <canvas ref={ref} aria-hidden className="block aspect-[316/206] w-full opacity-0 transition-opacity duration-300" />
+      <button type="button" aria-label="Turn the letter over" onClick={() => turn((side + 1) % SIDES.length)} className="relative block w-full cursor-pointer rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {!drawn && letter === LETTERS[0] && <img src={helloSealed} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full" />}
+        <canvas ref={ref} aria-hidden className="relative block aspect-[316/206] w-full opacity-0 transition-opacity duration-300" />
       </button>
       <div role="group" aria-label="Side" className="mx-auto mt-1 flex w-fit gap-1">
         {SIDES.map((s, i) => (
@@ -628,16 +764,18 @@ function Portrait({ bird, at, left = false, sound }: { bird: HedwigAtHomeBird; a
         drawn = t;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const px = Math.round(FRAME * dpr);
-        if (canvas.width !== px) canvas.width = canvas.height = px;
+        if (canvas.width !== px || canvas.height !== px) canvas.width = canvas.height = px;
         ctx.clearRect(0, 0, px, px);
         const { shown, blur } = pigeon;
-        drawBird(ctx, PLUMAGE[bird], [shown, ...blur], px, px / 2, STAND * dpr, BIG * dpr, {
+        const there = drawBird(ctx, PLUMAGE[bird], [shown, ...blur], px, px / 2, STAND * dpr, BIG * dpr, {
           drift: Math.max(-1, Math.min(1, x / 320)) * (Math.abs(x) < 1e5 ? 1 : 0),
         });
         drawFluff(ctx, PLUMAGE[bird], pigeon.fluff, (f) => [(f.x - body.x + FRAME / 2) * dpr, (f.y - body.y + STAND) * dpr], dpr);
         canvas.style.transform = `translate(${(body.x * way - FRAME / 2).toFixed(1)}px, ${(body.y - STAND).toFixed(1)}px) scaleX(${way})`;
         touch.style.transform = `translate(${(body.x * way - 50).toFixed(1)}px, ${(body.y - BIG - 2).toFixed(1)}px)`;
         cell.style.zIndex = pigeon.loose ? "10" : "";
+        // Holding still, it's drawn the once. But it has to have been made first.
+        if (still && !there) raf = requestAnimationFrame(draw);
       }
       if (seen && !still) raf = requestAnimationFrame(draw);
     };
@@ -743,6 +881,15 @@ const CODE = `<HedwigAtHome
   Invite a teammate
 </HedwigAtHome>`;
 
+const NOTES = [
+                ["It has a mind of its own", "It preens, stretches a wing, strolls along the edge, pecks at crumbs, and stands on one leg for no reason. Leave it alone and it nods off."],
+                ["And it has moods", "Hover the letter and it can’t keep its feet still. Prod it once and it jumps. Twice and it pecks back. Three times and it turns its back on you. None of that sends the letter."],
+                ["Keyboard and screen readers", "It’s a real button. Focus it and the pigeon gets ready to go. What happens to the invite is announced as text."],
+                ["Reduced motion", "Nothing flies. The letter goes, the letter comes back, and the pigeon stays to look pleased about it."],
+                ["Long waits", "The slip can lie there for days. Set status to sent on load, then accepted when it’s true, and the pigeon flies in."],
+                ["Room to fly", "It’s 100px tall and at least 252px wide. Leave about 150px clear above it, for the wings."],
+              ];
+
 /* -------------------------------------------------------------------- page */
 
 /**
@@ -771,8 +918,8 @@ function useRoost(owls: boolean, want: HedwigAtHomeBird) {
       if (!prepareBird(PLUMAGE[bird])) {
         queue.current.shift();
         if (bird === wanted.current) setLanded(bird);
-      }
-      idly(next);
+        idly(next);
+      } else window.setTimeout(next, 60);
     };
     work.current = () => {
       if (busy) return;
@@ -793,6 +940,7 @@ function useRoost(owls: boolean, want: HedwigAtHomeBird) {
 
 export function App() {
   const [dark, toggle] = useTheme();
+  const up = useCurtain();
   const [letter, setLetter] = useState(LETTERS[0]);
   // The bird that suits the paper, until you pick one yourself.
   const [chosen, setChosen] = useState<HedwigAtHomeBird | null>(null);
@@ -800,12 +948,16 @@ export function App() {
   const [owl, setOwl] = useState<HedwigAtHomeBird>("snowy");
   const bird = owls ? owl : (chosen ?? letter.bird);
   useWool();
+  useSpells(owls);
+  const { nox: dim } = useEggs();
   const [landed, rouse] = useRoost(owls, owl);
   const [sound, setSound] = useState(false);
-  const tool = "grid h-9 cursor-pointer place-items-center rounded-[10px] px-2.5 text-[13.5px] text-muted outline-none hover:bg-well hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <div className={cn("relative min-h-dvh overflow-x-clip", !owls && "bg-background")} style={{ "--accent": letter.accent } as CSSProperties}>
-      <div className={cn("relative mx-auto max-w-[768px]", !owls && "border-x border-line max-sm:border-x-0")}>
+      {owls && up && <Snow />}
+      {owls && up && <Snitch />}
+      {owls && <Award />}
+      <div className={cn("relative z-[1] mx-auto max-w-[768px] border-x border-line max-sm:border-x-0")}>
         <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-2 max-sm:hidden">
           <div className="ruler h-full" />
         </div>
@@ -813,56 +965,38 @@ export function App() {
           <div className="ruler h-full" />
         </div>
 
-        <header className="relative z-10 flex h-16 items-center gap-1 px-6 max-sm:gap-0 max-sm:pr-3 sm:px-9">
-          <span className="mr-auto text-[15.5px] font-semibold tracking-[-0.02em] whitespace-nowrap">
-            {!owls && (
-              <>
-                Hedwig<span className="max-sm:hidden"> at Home</span>
-              </>
-            )}
-          </span>
-          <button
-            type="button"
-            className={tool}
-            aria-pressed={sound}
-            onClick={() => {
-              if (!sound) {
-                sfx();
-                window.setTimeout(() => sounds.coo(), 60);
-              }
-              setSound(!sound);
-            }}
-          >
-            <span className="whitespace-nowrap">Sound {sound ? "on" : "off"}</span>
-          </button>
-          {!owls && (
-            <button type="button" className={tool} onClick={toggle}>
-              {dark ? "Light" : "Dark"}
-            </button>
-          )}
-          <a className={tool} href={REPO} {...away}>
-            GitHub
-          </a>
-          {/* You have to mean it. */}
-          <button type="button" className={cn(tool, "font-hand text-[19px] whitespace-nowrap max-sm:px-1.5")} onPointerEnter={() => !owls && unroll()} onClick={() => swear(!owls)}>
-            {owls ? "Mischief managed" : "Up to no good?"}
-          </button>
-        </header>
+        {owls && <Ruled />}
+        <Bar
+          owls={owls}
+          sound={sound}
+          night={owls ? dim : dark}
+          onSound={() => {
+            if (!sound) {
+              sfx();
+              window.setTimeout(() => sounds.coo(), 60);
+            }
+            setSound(!sound);
+            tell({ sound: !sound });
+          }}
+          onNight={() => (owls ? nox() : toggle())}
+          onSwear={(from) => swear(!owls, from)}
+        />
 
         <main>
           <Stage letter={letter} onLetter={setLetter} bird={bird} landed={owls ? landed : bird} onNear={owls ? rouse : undefined} onBird={owls ? setOwl : setChosen} sound={sound} owls={owls} />
 
-          <section className={cn("border-line px-6 py-14 sm:px-12", !owls && "border-t")}>
+          <section className={cn("border-t border-line px-6 py-14 sm:px-12", owls && "eve-intro")}>
+            {owls && <Title />}
             {!owls && <h1 className="text-[clamp(40px,8vw,60px)] leading-none font-semibold tracking-[-0.045em]">Hedwig at Home</h1>}
             <p className="mt-5 text-[18px] leading-relaxed text-pretty text-subtle">“Can we get Hedwig?” “We have Hedwig at home.”</p>
             <p className="mt-2 max-w-[50ch] text-[18px] leading-relaxed text-pretty text-muted">
               A button for inviting a teammate. Press it and {owls ? "an owl" : "a pigeon"} kicks the envelope over, rides the flap shut, stamps on the wax and hauls it away. When they say yes, <span className="text-foreground">it flies home to tell you.</span>
             </p>
             <div className="mt-8">
-              <Command text={INSTALL} />
+              {owls ? <Geminio text={INSTALL} /> : <Command text={INSTALL} />}
             </div>
           </section>
-          <div aria-hidden className="airmail h-2.5" />
+          {owls ? <Scarf seed={1} tape="KNITTED BY MUM" /> : <div aria-hidden className="airmail h-2.5" />}
 
           <Section id="stationery" title="The stationery" lead="Five papers. Each is felted, embossed, letterpressed and lined with a painting, all in code, and lit by the same lamp as the bird. Move over it to move the light. Press to turn it over.">
             <div className="-mt-4">
@@ -871,23 +1005,25 @@ export function App() {
               <p className="mx-auto mt-4 min-h-[3lh] max-w-[46ch] text-center text-[14.5px] leading-relaxed text-balance text-muted">
                 <span className="font-semibold text-foreground">{letter.name}.</span> {letter.line}
               </p>
+              {owls && <Diary />}
             </div>
           </Section>
 
           <Section id="in-place" title="Where it belongs" lead={grander("At the bottom of a members list, where an invite is sent and then nothing seems to happen. Here, the slip it leaves behind is the pending state, and the pigeon is the notification.", owls)}>
-            <Team sound={sound} owls={owls} />
+            {owls ? <Household sound={sound} /> : <Team sound={sound} owls={owls} />}
           </Section>
 
-          <Section id="flock" title="Meet the flock" lead={`${owls ? "Five owls, on a generous definition of owl." : "Five pigeons, one for each paper, and five more doing impressions."} Stroke one and it settles down. Prod one and see how far you get. Pick one up and it’ll have something to say.`}>
-            {(owls ? [OWLS] : [FLOCK, OWLS]).map((wire, row) => (
-              <div key={row} className={cn("grid grid-cols-6 gap-y-10 sm:grid-cols-5", row > 0 && "mt-20")}>
+          <Section id="flock" title="Meet the flock" lead={<>{`${owls ? "Five owls, on a generous definition of owl." : "Five pigeons, one for each paper."} Stroke one and it settles down. Prod one and see how far you get. Pick one up and it’ll have something to say.`}{owls && <Sorted />}</>}>
+            {[owls ? OWLS : FLOCK].map((wire, row) => (
+              <div key={row} className={cn("eve-perch", "grid grid-cols-6 gap-y-10 sm:grid-cols-5", row > 0 && "mt-20")}>
+                {owls && <Perch />}
                 {wire.map((f, i) => (
                   <figure key={f.bird} className={cn("relative max-sm:col-span-2", i === 3 && "max-sm:col-start-2")}>
                     <Portrait bird={f.bird} at={i} left={f.left} sound={sound} />
                     <div aria-hidden className="wire h-[3px]" style={{ "--perch": i } as CSSProperties} />
                     <figcaption className="mt-4 px-1 text-center">
                       <span className="block text-[14.5px] font-semibold tracking-[-0.01em]">{f.name}</span>
-                      <span className="mt-0.5 block text-[13px] leading-snug text-balance text-subtle">{f.line}</span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-balance text-subtle">{f.bird === "tiny" ? <Sorting>{f.line}</Sorting> : f.line}</span>
                     </figcaption>
                   </figure>
                 ))}
@@ -895,21 +1031,21 @@ export function App() {
             ))}
           </Section>
 
+          {owls && (
+            <Section id="charms" title="Charms, first year" lead="There’s a parcel, and a wand to wave at it. Draw in the air and it does as it’s told. Mostly. There’s something in it, too.">
+              <Practice />
+            </Section>
+          )}
+
           <Section
             id="props"
             title="Props"
-            aside={
-              owls && (
-                <Note className="absolute top-[46px] right-12 -rotate-3 max-sm:hidden">
-                  this page belongs to
-                  <br />
-                  the Half-Price Prince
-                </Note>
-              )
-            }
             lead="Hand onSend a promise and the rest looks after itself. Every other button attribute is passed straight through."
           >
-            <pre className="card overflow-x-auto rounded-[14px] p-5 font-mono text-[13px] leading-[1.7] text-muted">{CODE}</pre>
+            <div className="relative">
+              <pre className="card overflow-x-auto rounded-[14px] p-5 font-mono text-[13px] leading-[1.7] text-muted">{CODE}</pre>
+              {owls && <Prince />}
+            </div>
             <dl className="mt-8">
               {PROPS.map(([name, type, initial, what]) => (
                 <div key={name} className="grid gap-x-6 gap-y-1.5 border-t border-line py-4 sm:grid-cols-[132px_1fr]">
@@ -918,7 +1054,8 @@ export function App() {
                     <p className="text-[14.5px] leading-relaxed text-pretty text-muted">{grander(what, owls)}</p>
                     <p className="mt-1 font-mono text-[12px] leading-relaxed text-subtle">
                       {type}
-                      {initial !== "–" && <span> · {initial}</span>}
+                      {initial !== "–" && <span> · {owls && MARGINS[name]?.scrub ? <s className="eve-scrub">{initial}</s> : initial}</span>}
+                      {owls && <Margin name={name} />}
                     </p>
                   </dd>
                 </div>
@@ -926,16 +1063,15 @@ export function App() {
             </dl>
           </Section>
 
+          {owls ? (
+            <section id="notes" className="relative scroll-mt-16 border-t border-line px-6 py-16 max-sm:px-3 sm:px-12">
+              <Decrees />
+              <DailyPigeon notes={NOTES.map(([h, b]) => [h, grander(b, true)])} photo={<Portrait bird="posh" at={2} sound={sound} />} />
+            </section>
+          ) : (
           <Section id="notes" title="Good to know" lead="The parts you’d only find out by using it.">
             <ul className="grid gap-x-10 gap-y-7 text-[14.5px] leading-relaxed text-muted sm:grid-cols-2">
-              {[
-                ["It has a mind of its own", "It preens, stretches a wing, strolls along the edge, pecks at crumbs, and stands on one leg for no reason. Leave it alone and it nods off."],
-                ["And it has moods", "Hover the letter and it can’t keep its feet still. Prod it once and it jumps. Twice and it pecks back. Three times and it turns its back on you. None of that sends the letter."],
-                ["Keyboard and screen readers", "It’s a real button. Focus it and the pigeon gets ready to go. What happens to the invite is announced as text."],
-                ["Reduced motion", "Nothing flies. The letter goes, the letter comes back, and the pigeon stays to look pleased about it."],
-                ["Long waits", "The slip can lie there for days. Set status to sent on load, then accepted when it’s true, and the pigeon flies in."],
-                ["Room to fly", "It’s 100px tall and at least 252px wide. Leave about 150px clear above it, for the wings."],
-              ].map(([head, body]) => (
+              {NOTES.map(([head, body]) => (
                 <li key={head}>
                   <h3 className="mb-1 font-semibold text-foreground">{head}</h3>
                   <p className="text-pretty">{grander(body, owls)}</p>
@@ -943,10 +1079,12 @@ export function App() {
               ))}
             </ul>
           </Section>
-          <div aria-hidden className="airmail h-2.5" />
+          )}
+          {owls ? <Scarf seed={2} tape="LOST PROPERTY" /> : <div aria-hidden className="airmail h-2.5" />}
         </main>
 
-        {owls && <Closing />}
+        
+        {owls ? <Colophon /> : (
         <footer className="flex flex-wrap items-center justify-between gap-4 px-6 py-10 text-[13.5px] text-subtle sm:px-12">
           <p>
             Designed and built by{" "}
@@ -954,25 +1092,18 @@ export function App() {
               Dhruv Sharma
             </a>
           </p>
-          <nav aria-label="More buttons" className="flex gap-4">
-            {[
-              ["Bubble Wrap", "https://bubble-wrap-button.vercel.app"],
-              ["Tamper Seal", "https://tamper-seal-button.vercel.app"],
-              ["Safety Match", "https://safety-match.vercel.app"],
-            ].map(([n, h]) => (
-              <a key={n} className="hover:text-foreground" href={h} {...away}>
-                {n}
-              </a>
-            ))}
-          </nav>
         </footer>
+        )}
         {owls && (
-          <div className="px-6 pb-12 sm:px-12">
-            {/* Never tickle a sleeping pigeon. */}
-            <p lang="la" className="text-[12.5px] text-faint italic" style={{ fontFamily: "var(--serif)" }}>
-              Columba dormiens nunquam titillanda
-            </p>
+          <div className="eve-end px-6 sm:px-12">
+            <Tally />
+            <Turner />
+            <Erised />
           </div>
+        )}
+        {owls && (
+          // Never tickle a sleeping pigeon.
+          <Sleeper />
         )}
       </div>
     </div>

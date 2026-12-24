@@ -1,5 +1,6 @@
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { fetchMap, fold } from "./fold";
 
 const KEEP = "hedwig-at-home:mischief";
 
@@ -16,7 +17,12 @@ export function useMischief() {
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("owls", on);
   }, [on]);
-  const swear = useCallback((to: boolean) => {
+  useEffect(() => {
+    // It comes along once everything else has.
+    const id = window.setTimeout(() => void fetchMap().catch(() => {}), 3500);
+    return () => clearTimeout(id);
+  }, []);
+  const swear = useCallback((to: boolean, from: Element | null = null) => {
     try {
       localStorage.setItem(KEEP, to ? "yes" : "no");
     } catch {
@@ -27,8 +33,8 @@ export function useMischief() {
       flushSync(() => setOn(to));
       window.scrollTo({ top: 0, behavior: "instant" });
     };
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) turn();
-    else document.startViewTransition(turn);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) turn();
+    else void fold(to, from, turn);
   }, []);
   return [on, swear] as const;
 }
