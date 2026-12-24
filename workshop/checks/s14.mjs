@@ -1,0 +1,1 @@
+export default async ({ ev, nap, shot }) => { await nap(2500); console.log("widest thing in the bar:", await ev("Math.max(...[...document.querySelectorAll('header *')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect().right))"), "of", await ev("innerWidth")); await shot("f-hero"); };

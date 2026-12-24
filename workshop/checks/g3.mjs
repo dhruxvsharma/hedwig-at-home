@@ -1,0 +1,1 @@
+export default async ({ cdp, ev, nap, shot }) => { await nap(3500); for(let x=200;x<1200;x+=40){await cdp("Input.dispatchMouseEvent",{type:"mouseMoved",x,y:150});await nap(12);} for(let i=0;i<6;i++){await shot("j"+i,{x:0,y:0,width:1440,height:330}); await nap(260);} };

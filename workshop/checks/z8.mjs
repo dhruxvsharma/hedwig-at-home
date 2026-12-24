@@ -1,0 +1,2 @@
+import {give} from './g1.mjs';
+export default async ({ev,nap,shot,top,cdp}) => { await nap(300); await ev(give); await top('.eve-colophon',20); await nap(5200); const r=JSON.parse(await ev(`JSON.stringify(document.querySelector('.is-tray').getBoundingClientRect())`)); for(let i=0;i<40;i++){ await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:r.x+30+i*5.2,y:r.y+67+Math.sin(i/3)*6}); await nap(12);} await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:r.x+242,y:r.y+92}); await nap(500); await shot('final-tray',{x:336,y:0,width:768,height:760}); };

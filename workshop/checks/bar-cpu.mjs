@@ -1,0 +1,8 @@
+import { ev, nap, go, size, mouse, bye, cdp } from "./bar-lib.mjs";
+await size(1440, 900, 1); await go("http://localhost:5221/bar-bench.html?owls", 1500); const at = async (q) => { const b = JSON.parse(await ev(`JSON.stringify(document.querySelector('${q}').getBoundingClientRect())`)); return [b.x + b.width / 2, b.y + b.height / 2]; };
+const pts = []; for (const q of [".bar-name", ".bar-tool", ".bar-tool:nth-child(2)", ".bar-tool:nth-child(3)"]) pts.push(await at(q)); await cdp("Profiler.enable");
+for (const rate of [1, 4]) { await cdp("Emulation.setCPUThrottlingRate", { rate }); await ev("window.__f=[];window.__go=(window.__go||0)+1;(n=>{let l=performance.now();const g=t=>{if(n!==__go)return;__f.push(t-l);l=t;requestAnimationFrame(g)};requestAnimationFrame(g)})(__go)"); await cdp("Profiler.start");
+  for (let k = 0; k < 5; k++) for (const p of k % 2 ? [...pts].reverse() : pts) { await mouse("mouseMoved", ...p); await nap(180); }
+  const { profile: p } = await cdp("Profiler.stop"); const kids = new Map(p.nodes.map((n) => [n.id, n])); const own = (n) => /bar-drop/.test(n.callFrame.url); const inside = new Set(); const walk = (n, y) => { y ||= own(n); if (y) inside.add(n.id); n.children?.forEach((c) => walk(kids.get(c), y)); }; walk(p.nodes[0], false); let ms = 0; p.samples.forEach((s, i) => inside.has(s) && (ms += p.timeDeltas[i] / 1000));
+  const n = await ev("__f.length"); console.log(rate + "x", "drop's own work per frame", (ms / n).toFixed(2) + "ms;", await ev("(()=>{const f=__f.slice(5).sort((a,b)=>a-b);return 'frames: middle '+f[f.length>>1].toFixed(1)+' 95% '+f[Math.floor(f.length*.95)].toFixed(1)})()")); }
+await bye();

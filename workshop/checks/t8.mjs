@@ -1,0 +1,2 @@
+export default async ({ ev, nap, shot, cdp, top, press }) => { await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await cdp('Page.reload'); await nap(3000); await shot('w-calm');
+  await ev(`document.querySelector('.eve-sign').click()`); await nap(500); await shot('w-calm2'); await top('.eve-turner', 400); await nap(300); for (let i=0;i<3;i++){ await ev(`document.querySelector('.eve-turner').click()`); await nap(200);} await nap(900); console.log('calm: back at', await ev('scrollY')); };

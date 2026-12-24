@@ -1,0 +1,3 @@
+const count = (ms) => `new Promise(r=>{let n=0;const t=performance.now();const f=(x)=>{n++; x-t<${ms}?requestAnimationFrame(f):r(Math.round(n*1000/(x-t)))};requestAnimationFrame(f)})`;
+export default async ({ ev, nap, top }) => { const a = await ev(count(4000)); await nap(300); const b = await ev(count(4000)); await ev(`document.querySelector('.eve-sign')?.click()`); const c = await ev(count(4000)); await top('footer', 100); await nap(500); const d = await ev(count(3000));
+  console.log('fps start', a, 'after', b, 'train', c, 'footer', d, 'leftovers', await ev(`[...document.querySelectorAll('[class*=eve-]')].length`), 'overflow', await ev('document.documentElement.scrollWidth - innerWidth')); };

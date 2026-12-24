@@ -1,0 +1,3 @@
+export default async ({ cdp, ev, nap, shot }) => { const info = () => ev(`(()=>{const s=document.querySelector('.eve-stage');return [...s.querySelectorAll('canvas')].map(c=>{const g=c.getContext('webgl2')||c.getContext('webgl');return c.className+' '+c.width+'x'+c.height+' '+(g?(g.isContextLost()?'LOST':'gl ok'):'2d')}).join(' ; ')+' | op '+[...s.querySelectorAll('*')].slice(0,14).map(e=>getComputedStyle(e).opacity).join()})()`);
+ const clip = { x: 480, y: 200, width: 480, height: 300 };
+ await nap(3500); await shot('h-1', clip); console.log(1, await info()); await cdp('Page.reload'); await nap(5000); await shot('h-2', clip); console.log(2, await info()); await cdp('Page.reload'); await nap(9000); await shot('h-3', clip); console.log(3, await info()); };

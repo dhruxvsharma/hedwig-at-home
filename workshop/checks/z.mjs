@@ -1,0 +1,1 @@
+export default async ({ ev, nap, shot, top, press }) => { await top(".eve-diary",90); await nap(5000); await shot("y0",{x:300,y:0,width:840,height:700}); await top(".eve-colophon",60); await nap(5500); await shot("y1",{x:300,y:0,width:840,height:360}); };

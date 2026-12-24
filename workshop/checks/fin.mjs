@@ -1,0 +1,1 @@
+export default async ({ ev, nap, shot, top }) => { await nap(3300); await shot('fin-hero'); console.log('off at rest', await ev("document.querySelector('.eve-notes').dataset.off")); await ev(`document.querySelector('.eve-sign').click()`); await nap(3500); await shot('fin-train'); };

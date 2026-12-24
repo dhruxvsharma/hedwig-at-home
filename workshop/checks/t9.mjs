@@ -1,0 +1,5 @@
+export default async ({ ev, nap, shot }) => { await nap(800); const b = (t) => ev(`(()=>{const e=[...document.querySelectorAll('nav button, header button, button')].find(b=>b.textContent.trim()===${JSON.stringify(t)}); e?.click(); return !!e})()`);
+  console.log('nox', await b('Nox')); await nap(2200); await shot('w-nox'); console.log('lumos', await b('Lumos')); await nap(900);
+  console.log('levi/hat', await ev(`(()=>{const a=[...document.querySelectorAll('.eve-ask')]; a.forEach(e=>e.click()); return a.map(e=>e.textContent)})()`)); await nap(3500);
+  console.log(await ev(`[...document.querySelectorAll('.eve-tally li[data-found]')].map(l=>l.querySelector("button").ariaLabel)`));
+  console.log('swap', await b('Mischief managed')); await nap(1500); console.log('left over', await ev(`[...document.querySelectorAll('[class*=eve-]')].map(e=>e.className)`), await ev('document.documentElement.className')); await shot('w-pigeon'); console.log('back', await b('Up to no good?')); await nap(1500); console.log(await ev(`!!document.querySelector('.eve-string')`)); };

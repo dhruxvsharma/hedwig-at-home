@@ -1,0 +1,21 @@
+// node perf.mjs url [cpuSlowdown] [w] [h]  -> load milestones, long tasks, heaviest functions; then a steady scroll to the bottom
+let [url, slow = "1", w = "1440", h = "900", prof = "1"] = process.argv.slice(2);
+import { spawn } from "node:child_process"; import { rmSync, writeFileSync } from "node:fs"; process.on("uncaughtException", (e) => { console.log(String(e.stack)); try { bye(); } catch { chrome.kill(); process.exit(1); } });
+const port = 9400 + Math.floor(Math.random() * 400), dir = "D:/temp/hedwig-owls/cold/" + port, base = "http://127.0.0.1:" + port;
+const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--user-data-dir=" + dir, "--no-first-run", "--disable-component-update", "--disable-background-networking", "--disable-default-apps", "--disable-sync", "--no-default-browser-check", "--hide-scrollbars", "--use-angle=d3d11", "--enable-gpu", "--remote-debugging-port=" + port, "about:blank"], { stdio: "ignore", env: { ...process.env, TEMP: "D:\\temp\\hedwig-owls\\tmp", TMP: "D:\\temp\\hedwig-owls\\tmp" } });
+for (let i = 0; i < 60; i++) { try { await fetch(base + "/json/version"); break; } catch { await new Promise((r) => setTimeout(r, 150)); } } await new Promise((r) => setTimeout(r, 1500));
+export const bye = async () => { try { await Promise.race([cdp("Browser.close"), new Promise((r) => setTimeout(r, 1500))]); } catch {} chrome.kill(); await new Promise((r) => setTimeout(r, 700)); try { rmSync(dir, { recursive: true, force: true }); } catch {} process.exit(0); };
+setTimeout(() => { console.log("too long"); bye(); }, +(process.env.MAX ?? 55000));
+const t = await (await fetch(base + "/json/new?about:blank", { method: "PUT" })).json();
+export const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+let id = 0; const W = new Map(); const logs = []; let bytes = 0, reqs = 0;
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) W.get(d.id)?.(d.result ?? d); else if (d.method === "Runtime.exceptionThrown") logs.push(d.params.exceptionDetails.exception?.description); else if (d.method === "Network.loadingFinished") { bytes += d.params.encodedDataLength; reqs++; } };
+export const cdp = (method, params = {}) => new Promise((r) => { W.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+export const ev = async (e) => (await cdp("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true })).result?.value;
+export const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+await cdp("Emulation.setFocusEmulationEnabled", { enabled: true }); await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable"); await cdp("Network.setCacheDisabled", { cacheDisabled: true });
+export { logs, writeFileSync };
+export const size = (width, height, deviceScaleFactor = 1, mobile = false) => cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor, mobile });
+export const go = async (url, wait = 4000) => { await cdp("Page.navigate", { url }); await nap(wait); };
+export const mouse = (type, x, y, more = {}) => cdp("Input.dispatchMouseEvent", { type, x, y, ...more });
+export const clip = async (name, c, scale = 1) => { const y = await ev("scrollY"); const { data } = await cdp("Page.captureScreenshot", { format: "png", ...(c && { clip: { x: c[0], y: c[1] + y, width: c[2], height: c[3], scale } }) }); writeFileSync("out/bar/" + name + ".png", Buffer.from(data, "base64")); };

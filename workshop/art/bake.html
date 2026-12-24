@@ -1,0 +1,27 @@
+<!doctype html><body style="margin:0;background:#1a120e"><script>
+const load=async(f)=>window.__src[f];
+window.bake=async(o)=>{ // {obj,w,h,view,cy,yaw,pitch,spp,expo,state}
+ const cv=window.cv??=document.createElement('canvas');const gl=window.gl??=cv.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false});
+ gl.getExtension('EXT_color_buffer_float');[cv.width,cv.height]=[o.w,o.h];
+ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(o.obj+' '+gl.getShaderInfoLog(x));return x;};
+ window.pr??={};const prog=(k,fs)=>{if(pr[k])return pr[k];const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,`#version 300 es
+ void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link '+gl.getProgramInfoLog(p));return pr[k]=p;};
+ const S=o.per??4;const P=prog(o.obj,__src.common+'\n#define ZERO min(0,int(n))\n#define SPP '+S+'\n'+__src['scenes/'+o.obj].replace('//SET',__src['set']).replace('//FIR',__src['fir'])+'\n'+__src['trace']+'\n'+(__src['own/'+o.obj]??''));const Q=prog('show',__src.show);
+ const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,o.w,o.h,0,gl.RGBA,gl.FLOAT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return{t,f};};
+ let [a,b]=[tex(),tex()];gl.viewport(0,0,o.w,o.h);gl.useProgram(P);const u=(k,...v)=>gl['uniform'+v.length+'f'](gl.getUniformLocation(P,k),...v);
+ if((o.obj==='sign'||o.obj==='lost')&&!window.artTex){
+  for(const [n,f] of [['Bona','bona'],['Fell SC','im-fell-english-sc']]){const q=new FontFace(n,`url(data:font/woff2;base64,${__src['font/'+f]})`);await q.load();document.fonts.add(q);}
+  const A=document.createElement('canvas');A.width=1296;A.height=1032;const c=A.getContext('2d');const K=1296/108;c.fillStyle='#000';c.fillRect(0,0,A.width,A.height);c.filter='blur(3px)';c.scale(K,K);c.translate(54,43);
+  c.fillStyle=c.strokeStyle='#fff';c.textAlign='center';c.lineWidth=1.5;c.beginPath();c.roundRect(-46.5,-35.5,93,71,6);c.stroke();
+  c.font='13px "Fell SC"';c.letterSpacing='1.1px';c.fillText('Platform',.6,-17.6);
+  c.letterSpacing='0px';c.save();c.translate(-13.5,21);c.scale(.95,1);c.font='48px Bona';c.fillText('9',0,0);const nw=c.measureText('9').width*.95;c.restore();
+  const fx=-13.5+nw/2+13;c.font='22px Bona';c.fillText('3',fx-4,3);c.fillText('4',fx+9,21);c.lineWidth=1.7;c.beginPath();c.moveTo(fx-8.5,17);c.lineTo(fx+13.5,-6);c.stroke();
+  c.beginPath();for(const s of[-1,1]){c.moveTo(s*30,28.6);c.lineTo(s*6,28.6);}c.lineWidth=.9;c.stroke();c.beginPath();c.moveTo(0,26.2);c.lineTo(2.4,28.6);c.lineTo(0,31);c.lineTo(-2.4,28.6);c.fill();
+  if(o.obj==='lost'){c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,1296,1032);c.fillStyle='#fff';c.letterSpacing='6px';c.textBaseline='middle';c.font='250px "Fell SC"';c.fillText('Left',745,240);c.font='176px "Fell SC"';c.fillText('Also left',735,776);}
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);const t=window.artTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,A);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);}
+ if(window.artTex){gl.useProgram(P);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,window.artTex);gl.uniform1i(gl.getUniformLocation(P,'art'),1);gl.activeTexture(gl.TEXTURE0);}
+ const N=Math.ceil(o.spp/S);
+ for(let i=0;i<N;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.bindTexture(gl.TEXTURE_2D,a.t);u('res',o.w,o.h);u('seed',(o.seed??0)*7919+i*13+1);u('yaw',o.yaw??0);u('pitch',o.pitch??0);u('view',o.view);u('cy',o.cy??0);u('cx',o.cx??0);u('state',o.state??0);u('n',1);gl.drawArrays(gl.TRIANGLES,0,3);[a,b]=[b,a];if(i%4===3){const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();while(gl.clientWaitSync(s,0,0)===gl.TIMEOUT_EXPIRED)await new Promise(r=>setTimeout(r,1));}}
+ gl.useProgram(Q);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.uniform1f(gl.getUniformLocation(Q,'n'),N*S);gl.uniform1f(gl.getUniformLocation(Q,'expo'),o.expo??1);gl.drawArrays(gl.TRIANGLES,0,3);
+ const url=cv.toDataURL('image/png');for(const x of[a,b]){gl.deleteTexture(x.t);gl.deleteFramebuffer(x.f);}return url;};
+</script>

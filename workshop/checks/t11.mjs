@@ -1,0 +1,1 @@
+export default async ({ ev, nap, shot, cdp }) => { await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await cdp('Page.reload'); await nap(2500); await shot('w-calm'); };

@@ -1,0 +1,1 @@
+export default async ({ nap, shot, top, press }) => { const n=process.env.NM; await top(".eve-diary", 150); await nap(3500); await shot(n+"0"); await press(".eve-diary .is-out"); await nap(3800); await shot(n+"1"); };

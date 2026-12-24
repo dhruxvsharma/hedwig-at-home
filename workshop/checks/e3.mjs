@@ -1,0 +1,3 @@
+export default async ({ ev, nap, top }) => { const m=(ms)=>ev(`new Promise(r=>{const g=[];let l=performance.now(),s=l;const q=()=>{const n=performance.now();g.push(n-l);l=n;if(n-s<${ms})requestAnimationFrame(q);else{const o=[...g].sort((a,b)=>a-b);r('mean '+(${ms}/g.length).toFixed(1)+' p95 '+o[Math.floor(o.length*.95)].toFixed(1)+' max '+o.at(-1).toFixed(0))}};q()})`);
+await nap(9000); const P=process.env.P; console.log(P,"top", await m(1500)); await top(".eve-colophon", 200); console.log(P,"writing", await m(4500)); console.log(P,"after", await m(2500));
+await ev("document.querySelector('.eve-colophon').style.display='none'"); console.log(P,"without", await m(2000)); };

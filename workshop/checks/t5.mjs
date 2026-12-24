@@ -1,0 +1,3 @@
+export default async ({ ev, nap, shot, top, press, type }) => { await nap(700); const clip = { x: 340, y: 120, width: 760, height: 480 };
+  await top('.eve-diary', 180); await nap(300); await press('.eve-diary .is-out'); await nap(1300); await type('basilisk'); const t = ev(`new Promise(r=>{const c=document.querySelector('.is-blood');let n=0,t0=0;const f=(x)=>{if(c.closest('[data-hurt]')){t0||=x;n++;if(x-t0>4000)return r(Math.round(n/4))}requestAnimationFrame(f)};f(0)})`);
+  await nap(3000); await shot('t-d4', clip); await nap(900); await shot('t-d5', clip); await nap(1500); await shot('t-d6', clip); console.log('fps bleeding', await t); };

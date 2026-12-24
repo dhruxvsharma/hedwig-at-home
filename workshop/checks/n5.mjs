@@ -1,0 +1,4 @@
+export default async ({ ev, nap, shot, top, cdp }) => { await nap(500); await top('.eve-colophon',300); await nap(4000); const c={x:336,y:270,width:768,height:300}; await shot('f0',c);
+ const at=async(i,dx=0,dy=0)=>{const r=JSON.parse(await ev(`JSON.stringify(document.querySelectorAll('.eve-stamp-link')[${i}].getBoundingClientRect())`)); await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:r.x+r.width/2+dx,y:r.y+70+dy});};
+ for(let k=0;k<14;k++){await at(0,-34+k*5,-26+Math.floor(k/5)*20); await nap(30);} await shot('f1',c); await at(1); await nap(250); await shot('f2',c); await nap(800); await shot('f3',c); await at(2); await nap(230); await shot('f4',c); await nap(600); await shot('f5',c); await at(2,0,300); await nap(400); await shot('f6',c);
+ await top('.eve-news',30); await nap(3500); await shot('nw',{x:336,y:0,width:768,height:900}); };

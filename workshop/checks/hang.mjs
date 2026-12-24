@@ -1,0 +1,6 @@
+const [url, a="1"] = process.argv.slice(2); const base = "http://127.0.0.1:9378";
+const t = await (await fetch(base + "/json/new?about:blank", { method: "PUT" })).json(); const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r)); let id=0; const W=new Map();
+ws.onmessage=(m)=>{const d=JSON.parse(m.data); if(d.id)W.get(d.id)?.(d.result??d); else if(/exception|Dialog|crash|paused/i.test(d.method)) console.log(d.method, JSON.stringify(d.params).slice(0,400));};
+const cdp=(method,params={})=>Promise.race([new Promise(r=>{W.set(++id,r);ws.send(JSON.stringify({id,method,params}));}),new Promise(r=>setTimeout(()=>r("TIMEOUT"),4000))]);
+await cdp("Runtime.enable"); await cdp("Page.enable"); if(+a){await cdp("Emulation.setFocusEmulationEnabled",{enabled:true}); await cdp("Emulation.setDeviceMetricsOverride",{width:1440,height:900,deviceScaleFactor:1,mobile:false});}
+await cdp("Page.navigate",{url}); for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,2000)); const s=Date.now(); const r=await cdp("Runtime.evaluate",{expression:"document.title+' '+document.documentElement.scrollHeight",returnByValue:true}); console.log(i, Date.now()-s, r==="TIMEOUT"?r:r.result?.value);} await fetch(base+"/json/close/"+t.id); process.exit(0);

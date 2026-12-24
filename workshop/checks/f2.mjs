@@ -1,0 +1,5 @@
+export default async ({ ev, nap, cdp }) => {
+await ev(`window.__lt=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:'longtask'});window.__t0=performance.now();document.querySelector('.eve-who').scrollIntoView({block:'center',behavior:'instant'})`);
+await nap(+process.env.D); const rs = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('.eve-who li')].map(e=>{const r=e.getBoundingClientRect();return [r.x+60,r.y+r.height/2]}))`));
+const m = ev(`(window.__t1=performance.now(),new Promise(r=>{let n=0,w=0,l=0,s=performance.now();const f=t=>{n++;l&&(w=Math.max(w,t-l));l=t;t-s<1500?requestAnimationFrame(f):r(Math.round(n/((t-s)/1000))+' fps, worst '+Math.round(w)+' ms')};requestAnimationFrame(f)}))`);
+await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: rs[1][0], y: rs[1][1] }); console.log(await m, await ev("JSON.stringify({jump:Math.round(__t0),hover:Math.round(__t1),tasks:__lt})")); };

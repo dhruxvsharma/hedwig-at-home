@@ -1,0 +1,2 @@
+const count = (ms) => `new Promise(r=>{let n=0;const t=performance.now();const f=(x)=>{n++; x-t<${ms}?requestAnimationFrame(f):r(Math.round(n*1000/(x-t)))};requestAnimationFrame(f)})`;
+export default async ({ ev, nap, top }) => { const a=await ev(count(3000)); await top('.eve-tally',100); const o=[]; for(let i=0;i<4;i++) o.push(await ev(count(1500))); console.log('start',a,'tray, by 1.5 s',o.join()); };

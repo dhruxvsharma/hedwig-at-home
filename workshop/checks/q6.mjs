@@ -1,0 +1,2 @@
+export default async ({ ev, nap, shot, top, press, type }) => { await nap(1500); await top('.eve-diary',190); await nap(2000); await press('.eve-diary .is-out'); await nap(1900); await type('who is dhruv sharma?'); await nap(12500); const clip={x:330,y:0,width:800,height:760}; await shot('d0',clip);
+ await ev(`[...document.querySelectorAll('.is-spells li button')].at(-1).click()`); await nap(2900); for (let i=0;i<5;i++){ await shot('f'+i,clip); await nap(620);} };

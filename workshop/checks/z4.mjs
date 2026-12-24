@@ -1,0 +1,4 @@
+export default async ({ ev, nap, shot, top }) => { await nap(300); await top('.eve-charms',60); const t=Date.now(); const has=(q)=>ev(`(()=>{const c=document.querySelector('${q}'); if(!c||c.width<9) return false; const o=new OffscreenCanvas(40,40),x=o.getContext('2d'); x.drawImage(c,0,0,40,40); return x.getImageData(0,0,40,40).data.some((v,i)=>i%4===3&&v>20)})()`); for (const q of ['.eve-charms .is-desk','.eve-charms .is-stage']) { while(!(await has(q)) && Date.now()-t<9000) await nap(80); console.log(q, Date.now()-t); }
+ await nap(2500); const c={x:436,y:100,width:568,height:470}; const b=(n)=>ev(`document.querySelectorAll('.eve-charms li button')[${n}].click()`);
+ for (let i=0;i<3;i++){ await b(2); await nap(i===2?1500:3300); if(i===2){ await shot('v0',c); await nap(900); await shot('v1',c); await nap(1700); await shot('v2',c);} }
+ await b(3); await nap(4300); for (const n of [3,4,5]) { await shot('v'+n,c); await nap(600); } await nap(800); await shot('v6',c); };

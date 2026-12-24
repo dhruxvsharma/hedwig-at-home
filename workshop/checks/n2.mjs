@@ -1,0 +1,1 @@
+export default async ({ nap, shot, ev, cdp }) => { await nap(3500); await shot('n0'); await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true}); await nap(1500); await shot('n1',{x:0,y:0,width:390,height:844}); console.log(await ev("document.documentElement.scrollWidth-innerWidth")); };

@@ -1,0 +1,1 @@
+export default async ({ ev, nap, press }) => { await nap(1500); console.log(await ev("(()=>{const e=document.querySelector('.eve-prowler button');e?.click();return !!e})()")); await nap(500); console.log(await ev(`[...document.querySelectorAll('.eve-tally li[data-found]')].map(l=>l.textContent)`)); };

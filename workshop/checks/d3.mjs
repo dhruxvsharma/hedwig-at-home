@@ -1,0 +1,3 @@
+export default async ({ cdp, ev, nap, shot }) => { const info = () => ev(`(()=>{const o=[];for(const e of document.querySelectorAll('.eve-stage, .eve-stage *')){const c=getComputedStyle(e);if(+c.opacity>0&&+c.opacity<1)o.push(e.tagName+'.'+String(e.className).slice(0,60)+' op '+c.opacity+' inline '+e.style.opacity)}return JSON.stringify({o,anims:document.getAnimations().filter(a=>a.effect?.target?.closest?.('.eve-stage')).map(a=>[a.playState,a.currentTime,String(a.effect.target.className).slice(0,40)]).slice(0,8),vis:document.visibilityState})})()`);
+ const clip = { x: 480, y: 200, width: 480, height: 300 };
+ await cdp('Page.reload'); for (const n of [1, 2, 3]) { await nap(2500); console.log(await info()); await shot('h-' + n, clip); } };

@@ -1,0 +1,1 @@
+[{"name": "f_rod_0", "obj": "rod", "w": 480, "h": 243, "view": 0.81, "cy": 0.29, "cx": -1.36, "spp": 400, "expo": 0.8}, {"name": "f_link_0", "obj": "link", "w": 36, "h": 48, "view": 0.16, "spp": 400, "expo": 0.8, "yaw": 0.25}, {"name": "f_link_1", "obj": "link", "w": 36, "h": 48, "view": 0.16, "spp": 400, "expo": 0.8, "yaw": 1.35}]

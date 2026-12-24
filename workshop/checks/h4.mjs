@@ -1,0 +1,1 @@
+export default async ({ nap, shot, ev }) => { await nap(800); await ev(`[...document.querySelectorAll('button')].find(b=>/Mischief/.test(b.textContent)).click()`); await nap(5000); await shot("nav"); };

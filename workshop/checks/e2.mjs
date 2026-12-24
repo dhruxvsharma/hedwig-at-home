@@ -1,0 +1,6 @@
+export default async ({ cdp, ev, nap, shot, top, press }) => { const P=process.env.P; const b=async(n)=>{const r=await ev("(()=>{const b=document.querySelector('.eve-colophon').getBoundingClientRect();return [Math.max(0,b.x-20),b.y,Math.min(innerWidth,b.width+40),b.height]})()");await shot(n,{x:r[0],y:r[1],width:r[2],height:r[3]})};
+await top(".eve-colophon", 200); await nap(3000); await b(P+"a"); await nap(3500); await b(P+"b"); 
+if(process.env.HOV){const p=await ev("(()=>{const b=document.querySelector('.eve-colophon a').getBoundingClientRect();return [b.x+b.width/2,b.y+40]})()");await cdp("Input.dispatchMouseEvent",{type:"mouseMoved",x:p[0],y:p[1]});} await nap(+(process.env.Z||2600)); await b(P+"c"); 
+await top(".eve-diary", 90); await nap(1500); await shot(P+"d"); await press(".eve-diary .is-out"); await nap(2600); await shot(P+"e");
+await ev(`[...document.querySelectorAll('.eve-diary :is(.is-spells,.is-below) button')].filter(b=>b.offsetParent&&b.textContent.includes('Glacius')).at(${P==="p"?-1:0}).click()`); await ev(`new Promise(r=>{const q=()=>document.querySelector('.eve-diary').dataset.spell?r(1):requestAnimationFrame(q);q()})`); await nap(3000); await shot(P+"f"); await nap(1900); await shot(P+"g"); await nap(900); await shot(P+"h");
+console.log(P, "over", await ev("document.documentElement.scrollWidth-innerWidth")); };

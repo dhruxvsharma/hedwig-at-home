@@ -1,0 +1,1 @@
+export default async ({ ev, nap, top }) => { await nap(9000); await ev("window.__l=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__l.push(Math.round(e.duration)))).observe({type:'longtask'})"); await top(".eve-colophon", 200); await nap(3000); console.log(await ev("JSON.stringify(__l)")); };

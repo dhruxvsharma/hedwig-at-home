@@ -1,0 +1,8 @@
+import { ev, nap, go, size, mouse, clip, bye, logs, cdp } from "./bar-lib.mjs";
+await size(1440, 900, 1); await go("http://localhost:5221/bar-bench.html?pigeons&light", 1500); const at = async (q) => { const b = JSON.parse(await ev(`JSON.stringify(document.querySelector('${q}').getBoundingClientRect())`)); return [b.x + b.width / 2, b.y + b.height / 2]; };
+const pts = []; for (const q of [".bar-name", ".bar-tool", ".bar-tool:nth-child(2)", ".bar-tool:nth-child(3)", "button.bar-birds"]) pts.push(await at(q));
+await cdp("Emulation.setCPUThrottlingRate", { rate: 4 }); await ev("window.__f=[];(()=>{let l=performance.now();const g=t=>{__f.push(t-l);l=t;requestAnimationFrame(g)};requestAnimationFrame(g)})();window.__l=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__l.push(e.duration))).observe({type:'longtask'})");
+for (let k = 0; k < 6; k++) for (const p of k % 2 ? [...pts].reverse() : pts) { await mouse("mouseMoved", ...p); await nap(180); }
+console.log("4x slowed computer:", await ev("(()=>{const f=__f.slice(5).sort((a,b)=>a-b);return 'frame middle '+f[f.length>>1].toFixed(1)+'ms, 95% '+f[Math.floor(f.length*.95)].toFixed(1)+'ms, long tasks '+__l.length})()"));
+await cdp("Emulation.setCPUThrottlingRate", { rate: 1 }); await mouse("mouseMoved", ...pts[2]); await nap(700); await clip("light-a", [540, 0, 360, 100], 2); await mouse("mouseMoved", ...pts[0]); await nap(900); await clip("light-b", [540, 0, 360, 100], 2); await mouse("mouseMoved", ...pts[4]); await nap(900); await clip("light-c", [540, 0, 360, 100], 2);
+await mouse("mouseMoved", 100, 500); await nap(700); console.log("gone when you leave", await ev("document.querySelector('.bar-drop').style.clipPath")); console.log(logs[0] ?? "no errors"); await bye();

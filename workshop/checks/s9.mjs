@@ -1,0 +1,1 @@
+export default async ({ ev, nap }) => { await nap(6000); console.log("pigeon baseline", await ev("new Promise(r=>{let n=0,w=0,l=performance.now(),s=l;const f=t=>{n++;w=Math.max(w,t-l);l=t;t-s<3000?requestAnimationFrame(f):r(Math.round(n/((t-s)/1000))+' fps, worst '+Math.round(w))};requestAnimationFrame(f)})")); };

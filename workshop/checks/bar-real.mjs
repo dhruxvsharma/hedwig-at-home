@@ -1,0 +1,12 @@
+import { ev, nap, go, size, mouse, clip, bye, logs } from "./bar-lib.mjs";
+const m = process.argv[2], owls = m === "owls"; await size(1440, 900); await go("http://localhost:5221/?" + m, 4500); const btn = { button: "left", clickCount: 1 };
+const at = async (q, dx = 0) => { const b = JSON.parse(await ev(`JSON.stringify(document.querySelector('${q}').getBoundingClientRect())`)); return [b.x + b.width / 2 + dx, b.y + b.height / 2]; };
+const press = async (q) => { const p = await at(q); await mouse("mouseMoved", ...p); await mouse("mousePressed", ...p, btn); await mouse("mouseReleased", ...p, btn); };
+await press(".bar-name"); await nap(700); await press(".bar-list li:last-child a"); await mouse("mouseMoved", 200, 600);
+for (let i = 0, y = -1; i < 30; i++) { await nap(300); const n = await ev("scrollY"); if (n === y && n) break; y = n; } await nap(900);
+console.log(m, "last part lands at", await ev("document.getElementById('notes').getBoundingClientRect().top"), await ev("document.querySelector('.bar-name .bar-roll>span').textContent"), "lean", await ev("document.querySelector('.bar-pill').hasAttribute('data-lean')"));
+await ev("scrollTo({top:0,behavior:'instant'})"); await nap(900); console.log(m, "back at top:", await ev("document.querySelector('.bar-name .bar-roll>span').textContent"), "full", await ev("!document.querySelector('.bar-pill').hasAttribute('data-lean')"));
+const [x, y] = await at("button.bar-birds", owls ? 16 : -16), s = owls ? -1 : 1; await mouse("mouseMoved", x, y); await mouse("mousePressed", x, y, btn); for (let i = 1; i <= 8; i++) { await mouse("mouseMoved", x + s * i * 4, y, { button: "left", buttons: 1 }); await nap(16); } await mouse("mouseReleased", x + s * 32, y, btn);
+for (let i = 0; i < 40 && (await ev("document.documentElement.classList.contains('owls')")) === owls; i++) await nap(250); for (let i = 0; i < 30 && (await ev("!!document.querySelector('.fold')")); i++) await nap(250); await nap(500);
+console.log(m, "dragged over to", await ev("document.documentElement.classList.contains('owls')?'owls':'pigeons'"), "switch at", await ev("document.querySelector('button.bar-birds>span').style.getPropertyValue('--t')")); await clip("real-" + m, [540, 0, 360, 100], 2);
+console.log(m, logs.slice(0, 2).join("|") || "no errors"); await bye();

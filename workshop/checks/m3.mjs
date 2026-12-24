@@ -1,0 +1,3 @@
+const jobs = (process.env.J || '').split(';').map((q) => q.split(':'));
+export default async ({ ev, nap, shot, top, type }) => { const clip = { x: 330, y: 60, width: 780, height: 560 }; await top('.eve-diary', 130); await nap(1500); await ev("document.querySelector('.eve-diary .is-out').click()"); await nap(1500); await shot('x');
+  for (const [s, a, name] of jobs) { await type(s); await ev(`new Promise(r=>{const k=()=>document.querySelector('.eve-diary').dataset.spell?r(1):setTimeout(k,30);k()})`); await nap(+a); await shot('n-' + name, clip); await ev("document.querySelector('.eve-diary .is-shut').click()"); await nap(500); await ev("document.querySelector('.eve-diary .is-out').click()"); await nap(1250); } };

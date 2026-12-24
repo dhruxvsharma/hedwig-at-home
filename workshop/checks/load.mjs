@@ -1,0 +1,21 @@
+// Long tasks while loading, then while scrolling the whole page at a normal pace, with who was responsible.
+const base = "http://127.0.0.1:9378";
+const t = await (await fetch(base + "/json/new?about:blank", { method: "PUT" })).json();
+const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+let id = 0; const w = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); w.get(d.id)?.(d.result ?? d); };
+const cdp = (method, params = {}) => new Promise((r) => { w.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+const ev = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
+await cdp("Page.enable"); await cdp("Profiler.enable"); await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
+await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1.25, mobile: false });
+await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "window.__l=[];new PerformanceObserver(l=>{for(const e of l.getEntries())__l.push([Math.round(e.startTime),Math.round(e.duration),Math.round(scrollY)])}).observe({type:'longtask',buffered:true})" });
+await cdp("Profiler.setSamplingInterval", { interval: 1000 }); await cdp("Profiler.start");
+await cdp("Page.navigate", { url: "http://localhost:5221/?owls" }); await new Promise((r) => setTimeout(r, 6500));
+const a = await ev("[__l, performance.getEntriesByType('paint')[0]?.startTime]"); await ev("window.__l=[]");
+await ev("new Promise(r=>{const H=document.documentElement.scrollHeight-innerHeight;const t0=performance.now();const f=()=>{const y=(performance.now()-t0)*0.5;scrollTo({top:y,behavior:'instant'});y<H?requestAnimationFrame(f):setTimeout(r,1200)};f()})");
+const b = await ev("__l"); const sum = (l) => l.reduce((n, x) => n + x[1], 0);
+console.log("first paint", Math.round(a[1]), "| loading: total", sum(a[0]), "worst", Math.max(...a[0].map((x) => x[1])), JSON.stringify(a[0].filter((x) => x[1] > 150)));
+console.log("scrolling: total", sum(b), "worst", Math.max(...b.map((x) => x[1])), JSON.stringify(b.filter((x) => x[1] > 150)));
+const { profile } = await cdp("Profiler.stop"); const nodes = new Map(profile.nodes.map((n) => [n.id, n])); for (const n of profile.nodes) for (const c of n.children ?? []) nodes.get(c).up = n; const inc = new Map();
+profile.samples.forEach((s, i) => { const ms = (profile.timeDeltas[i + 1] ?? 0) / 1000; const seen = new Set(); for (let n = nodes.get(s); n; n = n.up) { const f = n.callFrame; if (!(process.env.ONLY ? new RegExp(process.env.ONLY) : /src\//).test(f.url)) continue; const k = (f.functionName || "(anon)") + " " + f.url.split("/").pop().split("?")[0] + ":" + (f.lineNumber + 1); if (!seen.has(k)) { seen.add(k); inc.set(k, (inc.get(k) ?? 0) + ms); } } });
+console.log([...inc].sort((x, y) => y[1] - x[1]).slice(0, +(process.env.TOP ?? 42)).map(([k, v]) => Math.round(v) + "ms " + k).join("\n"));
+await fetch(base + "/json/close/" + t.id); process.exit(0);

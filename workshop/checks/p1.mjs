@@ -1,0 +1,2 @@
+export default async ({ nap, shot, ev, top }) => { await nap(5500); await shot('final-1-hero'); await top('.eve-clock',120); await nap(2500); await ev("document.querySelector('.eve-who button').focus()"); await nap(1200); await shot('final-2-household');
+ await ev("window.scrollTo({top:1e6,behavior:'instant'})"); await nap(3500); await ev("window.scrollTo({top:1e6,behavior:'instant'})"); await nap(1500); for(let i=0;i<3;i++) await ev("document.querySelector('.eve-sleeper button').click()"); await nap(1760); await shot('final-3-pigeon'); };

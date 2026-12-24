@@ -1,0 +1,3 @@
+export default async ({ ev, nap, shot, top }) => { await top('#charms', 30); await nap(3200); await shot('x'); const w = await ev('innerWidth'); const C = w > 700 ? { x: 440, y: 190, width: 560, height: 420 } : { x: 0, y: 0, width: 390, height: 844 }; const card = (i) => ev(`document.querySelectorAll('.eve-charms li button')[${i}].click()`);
+ if (w < 700) await shot('ph0', C); if (w < 700) await card(1), await nap(3000), await shot('ph1', C), await nap(3000);
+ for (let i = 0; i < (w < 700 ? 2 : 6); i++) { await card(3); await nap(4300); await shot((w < 700 ? 'pg' : 'g') + i, C); await nap(3700); } if (w < 700) { await ev("scrollBy({top:420,behavior:'instant'})"); await nap(900); await shot('ph2', C); console.log(await ev('document.documentElement.scrollWidth')); } };
