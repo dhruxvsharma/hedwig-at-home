@@ -1,0 +1,154 @@
+/* The page after dark, in December. The snow in the painting is the paper everything else is written on. */
+:root.owls {
+  --background: #dde8f4;
+  --foreground: #14213c;
+  --muted: #33425f;
+  --subtle: #44536f;
+  --faint: #55647f;
+  --ring: #7a1c22;
+  --line: rgb(38 60 104 / 0.17);
+  --well: rgb(38 60 104 / 0.08);
+  --tick: transparent;
+  --rule: rgb(38 60 104 / 0.26);
+  --card: linear-gradient(180deg, #fbf6ea, #f5eddb);
+  --card-edge: inset 0 0 0 1px rgb(96 66 30 / 0.16);
+  --lift: 0 2px 3px rgb(30 48 88 / 0.12), 0 22px 36px -20px rgb(30 48 88 / 0.5);
+  --chip: linear-gradient(180deg, #fffaf0, #f4ead6);
+  --chip-edge: inset 0 0 0 1px rgb(96 66 30 / 0.2), 0 1px 2px rgb(30 48 88 / 0.2);
+  --serif: "Libre Caslon Text", Georgia, serif;
+  --cream: #f8eccb;
+  color-scheme: light;
+  background: var(--background) url("../assets/owls/tile.webp") 50% 0 / 768px;
+  /* Where the top of the books comes to; then one step of the sky and trees, of the castle, and of the things you could reach. */
+  --crest: clamp(520px, 100svh - 300px, 900px);
+  --u: max(100vw / 1440, var(--crest) / 690);
+  --c: calc(var(--crest) / 600);
+  --k: max(clamp(0.9px, 100vw / 1440, 1.15px), 100vw / 2300);
+}
+.owls[data-touchable] body { cursor: pointer; }
+.owls h1, .owls h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; }
+.owls h2 { color: #6d171d; }
+.owls header { --foreground: #fff6df; --muted: #dfe6ee; --well: rgb(255 246 223 / 0.12); --ring: #f8eccb; }
+.owls .ruler { display: none; }
+
+.owls-hero { position: relative; margin-top: -64px; min-height: calc(var(--crest) + 290px); }
+.owls-scene, .owls-closing { left: 50%; width: 100vw; margin-left: -50vw; overflow: clip; }
+.owls-scene { position: absolute; z-index: -2; top: 0; bottom: -150px; mask: linear-gradient(#000 calc(100% - 150px), transparent); background: linear-gradient(#0b2740, #2f6b8c var(--crest), var(--background) var(--crest)); }
+.owls-layer { position: absolute; left: 50%; will-change: transform; }
+.owls-layer, .owls-ground { visibility: hidden; }
+[data-hung] > * { visibility: visible; }
+/* It all comes up at once, or you'd see the sky through the castle. */
+.owls-scene::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--crest) + 150px); background: linear-gradient(#0b2740, #2f6b8c 78%, var(--background)); transition: opacity 700ms ease-out; }
+.owls-scene[data-hung]::after { opacity: 0; }
+.owls-layer img { position: absolute; top: 0; left: 0; max-width: none; width: calc(var(--w) * var(--u)); translate: calc(-50% + var(--x, 0) * var(--u)) 0; }
+.owls-layer { top: calc(var(--crest) + var(--y) * var(--u)); }
+/* The castle keeps to the left edge and the fir to the right, however wide it gets between them. */
+.owls-layer.is-castle { left: 0; top: calc(var(--crest) + 79px - 671 * var(--c)); }
+.is-castle img { width: calc(860 * var(--c)); translate: calc(-165 * var(--c)) 0; }
+.is-wood { --w: 1500; --y: -160; }
+.owls-layer.is-fir { left: 100%; top: calc(var(--crest) - 630 * var(--c)); }
+.is-fir img { width: calc(560 * var(--c)); translate: calc(-350 * var(--c)) 0; }
+.owls-layer.is-bank, .owls-layer.is-books { top: calc(var(--crest) + 10px - 272 * var(--k)); }
+.is-bank img { width: calc(2340 * var(--k)); translate: -50% calc(225 * var(--k)); }
+.is-books img { width: calc(918 * var(--k)); translate: calc(-252 * var(--k)) calc(126 * var(--k)); }
+.owls-layer.is-sky { top: 0; left: 0; right: 0; }
+.owls-layer.is-sky img { left: 0; width: 100%; height: calc(var(--crest) + 110px); object-fit: cover; object-position: 0 0; transform-origin: 0 0; scale: 1.4; translate: none; }
+/* From here down it's the page's own snow, lined up with it to the pixel. */
+.owls-ground { position: absolute; inset: calc(var(--crest) + 150px) 0 0; background: var(--background) url("../assets/owls/tile.webp") 50% calc(-150px - var(--crest)) / 768px; }
+.lit { transition: opacity 520ms ease-out; }
+[data-out] .lit { opacity: 0; transition-duration: 380ms; }
+
+.owls-title {
+  position: absolute; top: calc(24px + var(--crest) * 0.085); left: calc(50% + min(21.6vw, 460px)); translate: -50% 0; width: max-content;
+  font: 700 min(10.4vw, var(--crest) * 0.235)/0.82 "Almendra", var(--serif) !important; letter-spacing: -0.015em !important; text-align: center;
+  filter: drop-shadow(0.012em 0.016em 0 #1b2440) drop-shadow(0.016em 0.022em 0 #141b33) drop-shadow(0 0.06em 0.12em rgb(4 14 30 / 0.5));
+}
+.owls-title span { display: block; padding: 0.04em 0.06em 0.14em; margin-bottom: -0.14em; color: transparent; background: linear-gradient(#fff3cb 22%, #f3cd7e 52%, #d99a45 84%); background-clip: text; }
+
+/* Something to see by. */
+.owls-lantern { position: absolute; top: calc(var(--crest) + 10px - 137 * var(--k)); left: calc(50% + 266 * var(--k)); width: calc(140 * var(--k)); height: calc(236 * var(--k)); cursor: pointer; outline: none; border-radius: 14px; }
+.owls-lantern:focus-visible { box-shadow: 0 0 0 2px var(--cream); }
+.owls-lantern::before { content: ""; position: absolute; inset: -30% -90%; z-index: -1; mix-blend-mode: screen; pointer-events: none; background: radial-gradient(closest-side, rgb(255 176 84 / 0.4), rgb(255 160 70 / 0.12) 50%, transparent); transition: opacity 500ms; animation: owls-flicker 5.3s ease-in-out infinite; }
+.owls-lantern[data-out]::before { animation: none; opacity: 0; }
+@keyframes owls-flicker { 0%, 100% { opacity: 0.95; } 13% { opacity: 0.84; } 21% { opacity: 0.97; } 47% { opacity: 0.88; } 58% { opacity: 1; } 76% { opacity: 0.86; } }
+
+.owls-night { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.owls-night canvas { display: block; width: 100%; height: 100%; }
+
+/* What the flock stands on, this time of year. */
+.owls .wire { position: relative; background: none; box-shadow: none; }
+.owls .wire::before { content: ""; position: absolute; top: -15px; left: 0; width: 100%; aspect-ratio: 300 / 190; background: url("../assets/owls/branch.webp") calc(var(--perch) * 25%) 0 / 500% auto no-repeat; }
+.owls figure:has(.wire) figcaption { padding-top: 26px; }
+
+/* The last page of the book. */
+.owls-closing { --over: 0; --s: max(100vw / 1440, 0.72px); position: relative; z-index: -2; height: calc(720 * var(--s)); margin-top: 40px; background: #123b5a; mask: linear-gradient(#000 calc(100% - 80px), transparent); }
+.owls-closing > * { position: absolute; max-width: none; }
+.owls-closing > .is-sky { inset: calc(54 * var(--s)) 0 0; width: 100%; height: calc(100% - 54 * var(--s)); object-fit: cover; object-position: 78% 0; }
+.owls-closing > .is-edge { top: -1px; left: 50%; width: calc(1800 * var(--s)); translate: -50% 0; }
+.owls-closing > .is-wood { bottom: calc(118 * var(--s)); left: 50%; width: calc(1500 * var(--s)); translate: -50% 0; }
+.owls-closing > .is-bank { bottom: calc(-318 * var(--s)); left: 50%; width: calc(1620 * var(--s)); translate: -50% 0; }
+.owls-closing > .is-tree { bottom: calc(64 * var(--s)); left: calc(50% + (120 + var(--over)) * var(--s)); width: calc(400 * var(--s)); }
+.owls-closing > .is-glow { bottom: calc(-40 * var(--s)); left: calc(50% + (var(--over) - 120) * var(--s)); width: calc(880 * var(--s)); height: calc(700 * var(--s)); background: radial-gradient(closest-side, rgb(190 128 66 / 0.62), rgb(120 84 60 / 0.3) 45%, transparent); mix-blend-mode: screen; }
+.owls-closing > .is-warmth { bottom: calc(18 * var(--s)); left: calc(50% + (20 + var(--over)) * var(--s)); width: calc(600 * var(--s)); height: calc(150 * var(--s)); background: radial-gradient(closest-side, rgb(255 214 150 / 0.85), rgb(255 204 146 / 0.34) 48%, transparent); }
+.owls-closing > .is-haul { bottom: calc(44 * var(--s)); right: calc(50% - (40 + var(--over)) * var(--s)); width: calc(300 * var(--s)); }
+.is-haul img { display: block; width: 100%; max-width: none; scale: -1 1; }
+.is-drag { position: absolute; right: 38%; bottom: 7%; width: 100vw; height: calc(15 * var(--s)); border-block: calc(2.5 * var(--s)) solid rgb(70 96 146 / 0.3); filter: blur(1px); border-radius: 60% / 100%; mask: linear-gradient(to left, transparent, #000 60px 40%, transparent 80%); }
+@media (prefers-reduced-motion: no-preference) {
+  .is-haul { transform: translateX(calc(-620 * var(--s))); }
+  [data-here] > .is-haul { transform: none; transition: transform 17s cubic-bezier(0.3, 0.1, 0.35, 1); }
+  [data-here] > .is-haul img { animation: owls-heave 1.06s ease-in-out 16; }
+}
+@keyframes owls-heave { 50% { transform: translateY(-2.5px) rotate(0.9deg); } }
+/* Stood on its end, the words go up over the castle instead of beside it. */
+@media (max-aspect-ratio: 1/1) {
+  .owls-title { left: 50%; top: calc(var(--crest) * 0.12); font-size: min(17vw, var(--crest) * 0.19) !important; }
+  :root.owls { --c: calc(var(--crest) / 780); }
+  .owls-layer.is-castle { left: 50%; }
+  .is-castle img { translate: calc(-470 * var(--c)) 0; }
+}
+@media (max-width: 700px) {
+  :root.owls { --crest: clamp(500px, 100svh - 310px, 700px); --k: 1.02px; --c: calc(var(--crest) / 850); }
+  .owls-title { top: 74px; font-size: min(21vw, var(--crest) * 0.17) !important; }
+  .is-fir img { translate: calc(-190 * var(--c)) 0; }
+  .is-books img { width: calc(720 * var(--k)); translate: calc(-360 * var(--k)) calc(126 * var(--k)); }
+  .owls-lantern { left: calc(50% + 84 * var(--k)); width: calc(94 * var(--k)); height: calc(182 * var(--k)); }
+  .owls figure:nth-child(4) .wire { --perch: 0.5 !important; }
+  .owls figure:nth-child(5) .wire { --perch: 1.5 !important; }
+  .owls-closing { --over: -170; }
+  .owls .wire::before { background-size: 300% auto; background-position-x: calc(var(--perch) * 50%); aspect-ratio: 500 / 190; }
+}
+
+/* A scarf's width of scarf. */
+.owls .airmail {
+  height: 32px; opacity: 1; position: relative;
+  background: linear-gradient(180deg, rgb(8 4 6 / 0.55), transparent 24%, transparent 62%, rgb(8 4 6 / 0.72)), var(--knit) 50% 0 / auto 32px repeat-x;
+  box-shadow: 0 10px 18px -8px rgb(0 0 0 / 0.7);
+}
+@media (min-width: 640px) {
+  .owls .airmail { margin-inline: 30px; }
+  .owls .airmail::before, .owls .airmail::after { content: ""; position: absolute; top: -4px; left: -29px; width: 30px; height: 40px; background: var(--fringe) 0 0 / 30px 40px; }
+  .owls .airmail::after { left: auto; right: -29px; scale: -1 1; }
+}
+/* It's been snowing long enough to settle. */
+.owls .snowed { position: relative; }
+.owls .snowed::before {
+  content: ""; position: absolute; inset: -14px 9px auto; height: 20px; pointer-events: none;
+  background: var(--drift) 0 0 / 720px 20px repeat-x;
+  border-radius: 46px 34px 0 0 / 15px 13px 0 0;
+}
+.owls .snowed.low::before { background-position-x: -310px; }
+
+.owls-points {
+  position: fixed; z-index: 30; pointer-events: none; translate: -50% -50%; white-space: nowrap;
+  font: 700 27px/1 var(--font-hand); color: #f3cf7c; text-shadow: 0 0 18px rgb(255 170 60 / 0.5);
+  animation: owls-points 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes owls-points {
+  0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+  12% { opacity: 1; transform: none; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-34px); }
+}
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 620ms; }
+@media (prefers-reduced-motion: reduce) { .owls-points, .owls-lantern::before{ animation: none; } }
