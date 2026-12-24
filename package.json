@@ -3,24 +3,29 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A React button for inviting a teammate: press it and a pigeon seals the letter, flies off with it, and comes back when the invite is accepted.",
+  "description": "An open-source React invite button with an owl on it. Press it and the owl seals the letter, flies off with it, and comes back with the answer.",
   "author": {
     "name": "Dhruv Sharma",
-    "url": "https://github.com/dhruxvsharma"
+    "url": "https://dhruxv.framer.website/"
   },
   "license": "MIT",
   "keywords": [
     "react",
+    "react-component",
     "button",
     "invite-button",
+    "owl",
     "pigeon",
     "shadcn",
+    "shadcn-ui",
     "tailwindcss",
     "motion",
+    "webgl",
     "micro-interactions",
+    "design-engineering",
     "ui-component"
   ],
-  "homepage": "https://dhruxvsharma.github.io/hedwig-at-home/",
+  "homepage": "https://github.com/dhruxvsharma/hedwig-at-home#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dhruxvsharma/hedwig-at-home.git"
