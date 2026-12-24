@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const read = (name) => readFileSync(new URL(`../src/components/${name}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
-const files = ["hedwig-at-home.tsx", "hedwig-at-home-bird.ts", "hedwig-at-home-life.ts", "hedwig-at-home-letter.ts", "hedwig-at-home-sound.ts"].map((name) => ({
+const files = ["hedwig-at-home.tsx", "hedwig-at-home-bird.ts", "hedwig-at-home-life.ts", "hedwig-at-home-letter.ts", "hedwig-at-home-sound.ts", "hedwig-at-home-bench.ts", "hedwig-at-home-worker.ts"].map((name) => ({
   path: `components/${name}`,
   type: "registry:ui",
   content: read(name),
@@ -14,7 +14,7 @@ const item = {
   type: "registry:ui",
   title: "Hedwig at Home",
   description:
-    "An invite button with a pigeon on it. Press it and the envelope turns over and is sealed with wax, the pigeon carries it off, and it flies back when the invite is accepted.",
+    "A React invite button with a bird on it. Press it and the envelope turns over and is sealed with wax, a pigeon or an owl carries it off, and it flies back when the invite is accepted.",
   author: "Dhruv Sharma <https://github.com/dhruxvsharma>",
   dependencies: ["motion", "clsx", "tailwind-merge", "@fontsource/pinyon-script", "@fontsource/libre-caslon-text"],
   registryDependencies: ["utils"],
