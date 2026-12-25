@@ -35,7 +35,8 @@ export function Perch() {
         const cell = bar.previousElementSibling as HTMLElement;
         found.set(y, [...(found.get(y) ?? []), { x: b.left - box.left + b.width / 2 + pad, cell, d: 0, v: 0, up: false }]);
       });
-      rows = [...found].map(([y, seats]) => ({ y, seats, snow: Array(seats.length + 1).fill(1) }));
+      // Along the wire, not in the order they were introduced.
+      rows = [...found].map(([y, seats]) => ({ y, seats: seats.sort((a, b) => a.x - b.x), snow: Array(seats.length + 1).fill(1) }));
       w = col.width;
       h = box.height + TALL;
       el.width = w * K;

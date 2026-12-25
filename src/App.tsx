@@ -421,11 +421,11 @@ function Household({ sound }: { sound: boolean }) {
   return (
     <div ref={album} className="eve-album relative isolate mx-auto sm:w-[660px]">
       <Photograph row={look} place={look < 0 ? 0 : who[look].place} album={album} />
-      <div className="card snowed relative rounded-[22px] p-7 pl-6">
+      <div className="card snowed relative rounded-[22px] p-7 pl-6 max-sm:p-5">
         <Drift seed={8} deep={11} loose className="eve-drift is-wide" />
         <div className="flex items-center gap-6 max-sm:flex-col">
           <Clock nudge={nudge} onPeril={() => setPeril(true)} hands={hands} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 max-sm:w-full">
             <h3 className="text-[25px] leading-none">The household</h3>
             <ul className="eve-who" onPointerLeave={(e) => e.pointerType === "mouse" && setLook(-1)}>
               {who.map((p, i) => (
@@ -988,7 +988,7 @@ export function App() {
           <section className={cn("border-t border-line px-6 py-14 sm:px-12", owls && "eve-intro")}>
             {owls && <Title />}
             {!owls && <h1 className="text-[clamp(40px,8vw,60px)] leading-none font-semibold tracking-[-0.045em]">Hedwig at Home</h1>}
-            <p className="mt-5 text-[18px] leading-relaxed text-pretty text-subtle">“Can we get Hedwig?” “We have Hedwig at home.”</p>
+            <p className="mt-5 text-[18px] leading-relaxed text-pretty text-subtle">“Can we get Hedwig?” {owls && <br className="sm:hidden" />}“We have Hedwig at home.”</p>
             <p className="mt-2 max-w-[50ch] text-[18px] leading-relaxed text-pretty text-muted">
               A button for inviting a teammate. Press it and {owls ? "an owl" : "a pigeon"} kicks the envelope over, rides the flap shut, stamps on the wax and hauls it away. When they say yes, <span className="text-foreground">it flies home to tell you.</span>
             </p>
@@ -1000,7 +1000,9 @@ export function App() {
 
           <Section id="stationery" title="The stationery" lead="Five papers. Each is felted, embossed, letterpressed and lined with a painting, all in code, and lit by the same lamp as the bird. Move over it to move the light. Press to turn it over.">
             <div className="-mt-4">
-              <Closeup letter={letter} bird={owls ? landed : bird} sound={sound} />
+              <div className={cn(owls && "max-sm:-mt-11")}>
+                <Closeup letter={letter} bird={owls ? landed : bird} sound={sound} />
+              </div>
               <Papers letter={letter} onLetter={setLetter} className="mt-6 justify-center" />
               <p className="mx-auto mt-4 min-h-[3lh] max-w-[46ch] text-center text-[14.5px] leading-relaxed text-balance text-muted">
                 <span className="font-semibold text-foreground">{letter.name}.</span> {letter.line}
@@ -1018,7 +1020,7 @@ export function App() {
               <div key={row} className={cn("eve-perch", "grid grid-cols-6 gap-y-10 sm:grid-cols-5", row > 0 && "mt-20")}>
                 {owls && <Perch />}
                 {wire.map((f, i) => (
-                  <figure key={f.bird} className={cn("relative max-sm:col-span-2", i === 3 && "max-sm:col-start-2")}>
+                  <figure key={f.bird} className={cn("relative max-sm:col-span-2", !owls && i === 3 && "max-sm:col-start-2", owls && (i === 4 ? "max-sm:order-1 max-sm:col-start-2" : i === 3 && "max-sm:order-2"))}>
                     <Portrait bird={f.bird} at={i} left={f.left} sound={sound} />
                     <div aria-hidden className="wire h-[3px]" style={{ "--perch": i } as CSSProperties} />
                     <figcaption className="mt-4 px-1 text-center">

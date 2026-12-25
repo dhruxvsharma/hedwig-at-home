@@ -569,3 +569,50 @@
 .eve-colophon > .is-says span { grid-area: 1 / 1; transition: opacity 360ms, translate 360ms cubic-bezier(0.3, 0, 0.2, 1); }
 .eve-colophon > .is-says span:last-child, .eve-colophon > .is-says[data-moved] span:first-child { opacity: 0; translate: 0 5px; }
 .eve-colophon > .is-says[data-moved] span:last-child { opacity: 1; translate: none; transition-delay: 420ms; }
+
+/* ------------------------------------------------------------------ on a phone
+   Everything keeps to the same two edges, 24px in, and nothing sits on top of anything else. */
+@media (max-width: 639px) {
+  :root.owls .bar-pill { --glass: rgb(38 28 22 / 0.95); }
+  :root.owls .bar-pill[data-open] { background: rgb(46 35 28 / 0.985); }
+
+  .owls main > section { padding-block: 52px; }
+  .owls main > .eve-intro { padding-block: 40px 46px; }
+  .eve-intro > p { font-size: 17px; line-height: 1.6; }
+
+  /* The part of it worth reading is the first two lines. */
+  .eve-ticket { margin-inline: 0; }
+  .eve-ticket code { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; top: 39px; left: 23px; right: 142px; font-size: 11px; line-height: 16px; letter-spacing: -0.02em; white-space: normal; overflow-wrap: anywhere; }
+
+  .eve-ticket button { width: 106px; }
+
+  /* The table starts after what's written above it, and stops before the next thing does. */
+  .eve-diary { margin-top: 92px; }
+  .eve-diary[data-open] { height: 836px; }
+  .eve-diary .is-desk { -webkit-mask: linear-gradient(#000 540px, transparent 650px); mask: linear-gradient(#000 540px, transparent 650px); }
+  .eve-diary:not([data-open]) .is-book { transform: translateX(-7px) scale(0.93) rotateX(27deg) rotate(-8deg); }
+
+  .eve-who { margin-top: 12px; }
+  .eve-who button { height: 42px; }
+
+  /* A note's always on a line of its own, and starts where everything else does. */
+  .eve-margin { display: block; width: fit-content; margin: 7px 0 2px; transform-origin: 0 50%; rotate: -1.2deg; text-align: left; }
+
+  /* It's too long to be crooked. By the bottom it was off the edge. */
+  .eve-news-shade { rotate: none; }
+  .eve-news .is-photo { padding-inline: 20px; }
+
+  .eve-colophon { padding-block: 44px 56px; }
+  .eve-tally { padding-top: 44px; }
+  .eve-tally .is-says { text-wrap: balance; }
+}
+/* The clock, the tray and the bookplate are all one size. On a narrower phone they're all a bit less of it. */
+@media (max-width: 381px) {
+  .eve-tally .is-card { zoom: 0.93; }
+  .eve-clock { zoom: 0.92; }
+}
+@media (max-width: 359px) {
+  .eve-tally .is-card { zoom: 0.81; }
+  .eve-clock { zoom: 0.8; }
+  .eve-prince { zoom: 0.9; }
+}
