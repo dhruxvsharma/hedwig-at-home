@@ -1,3 +1,4 @@
+import { BUTTONS, ME } from "../words";
 import { inkMask, paintNews } from "./newsprint";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -252,6 +253,12 @@ export function Sorted() {
 
 const today = () => new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
+const Cutting = ({ to }: { to: keyof typeof BUTTONS }) => (
+  <a href={BUTTONS[to].url} title={`${BUTTONS[to].name}: ${BUTTONS[to].what}`} target="_blank" rel="noopener">
+    one you {to}
+  </a>
+);
+
 export function DailyPigeon({ notes, photo }: { notes: string[][]; photo: ReactNode }) {
   const [lead, second, ...rest] = notes;
   const drop = useArrival<HTMLDivElement>();
@@ -307,7 +314,13 @@ export function DailyPigeon({ notes, photo }: { notes: string[][]; photo: ReactN
           ))}
           <section>
             <h4>Dhruv Sharma makes another button</h4>
-            <p>There’s one you pop, one you peel, one you strike, and now one with an owl in it. Asked when there would be a normal one, Dhruv Sharma went a bit quiet.</p>
+            <p>
+              There’s <Cutting to="pop" />, <Cutting to="peel" />, <Cutting to="strike" />, and now one with an owl in it. Asked when there would be a normal one,{" "}
+              <a href={ME.home} target="_blank" rel="me noopener">
+                Dhruv Sharma
+              </a>{" "}
+              went a bit quiet.
+            </p>
           </section>
           <aside>
             <h5>Wanted</h5>

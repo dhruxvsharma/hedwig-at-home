@@ -2,6 +2,8 @@
 
 **A React invite button with an owl on it. Press it, and the owl seals the letter, flies off with it, and comes back with the answer.**
 
+**[Try it: hedwig-at-home.vercel.app](https://hedwig-at-home.vercel.app)**
+
 Designed and built by [Dhruv Sharma](https://dhruxv.framer.website/) · [X](https://x.com/dhruxvsharma) · [LinkedIn](https://www.linkedin.com/in/dhruxvsharma/)
 
 ![An owl in round glasses and a striped scarf lands on an envelope addressed "Invite a teammate", seals it with wax, flies off with it, and comes back with a card that says "They're a wizard"](docs/delivery.webp)
@@ -66,7 +68,7 @@ pnpm add motion clsx tailwind-merge @fontsource/pinyon-script @fontsource/libre-
 It needs React 19 and Tailwind CSS v4, and imports `cn` from `@/lib/utils`, the usual shadcn/ui helper. The focus ring uses the shadcn/ui `ring` and `background` theme colours; if your project doesn't define them, see [`src/index.css`](src/index.css).
 
 ```tsx
-import { HedwigAtHome } from "@/components/hedwig-at-home";
+import { HedwigAtHome } from "@/components/ui/hedwig-at-home";
 
 export function Invite({ email }: { email: string }) {
   return (
@@ -138,7 +140,13 @@ pnpm dev
 | `/?tune` | a bare sheet of all five papers, with buttons to set the status by hand |
 | `/?stills` | every bird, standing still |
 
-When you put the page online, set `SITE_URL` to its address so that shared links show the right picture. On Vercel it's filled in for you.
+The words on the page are in [`src/words.ts`](src/words.ts). The build writes the page's tags, `robots.txt`, `sitemap.xml` and `llms.txt` from them, in [`scripts/seo.ts`](scripts/seo.ts).
+
+| Set | For |
+| --- | --- |
+| `SITE_URL` | the page's address, if it isn't on Vercel, which fills it in for you |
+| `GOOGLE_SITE_VERIFICATION` | the code Google Search Console gives you |
+| `BING_SITE_VERIFICATION` | the code Bing Webmaster Tools gives you |
 
 ## Who made it
 

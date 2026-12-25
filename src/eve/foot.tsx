@@ -1,3 +1,4 @@
+import { ME, UNOFFICIAL } from "../words";
 import { useEffect, useRef, useState } from "react";
 import { fbm, hash, sat } from "./eve";
 import { ease, glow, mix, sheet, TAU, type C } from "./light";
@@ -422,9 +423,9 @@ export function Colophon() {
       <p>Designed and built by</p>
       <a
         ref={link}
-        href="https://x.com/dhruxvsharma"
+        href={ME.x}
         target="_blank"
-        rel="noreferrer"
+        rel="me noreferrer"
         aria-label="Dhruv Sharma, on X"
         onPointerEnter={(e) => e.pointerType === "mouse" && api.current.swap(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && api.current.swap(false)}
@@ -437,6 +438,12 @@ export function Colophon() {
         <span>@dhruxvsharma</span>
         <span aria-hidden>it’s an anagram. nobody said it was a good one.</span>
       </p>
+      <p className="is-more">
+        <a href={ME.home} target="_blank" rel="me noopener">
+          More of my work
+        </a>
+      </p>
+      <p className="is-small">{UNOFFICIAL}</p>
     </footer>
   );
 }

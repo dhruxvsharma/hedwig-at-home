@@ -1,0 +1,15 @@
+{
+  "name": "Hedwig at Home",
+  "short_name": "Hedwig",
+  "description": "A React invite button with an owl on it, by Dhruv Sharma.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#14100f",
+  "theme_color": "#14100f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

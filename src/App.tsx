@@ -7,6 +7,7 @@ import { sfx, sounds } from "@/components/hedwig-at-home-sound";
 import { cn } from "@/lib/utils";
 import papers from "./assets/papers.webp";
 import { Bar } from "./bar";
+import { CODE, INSTALL, ME, NOTES, PROPS } from "./words";
 import { useMischief } from "./owls/mischief";
 import { unroll, useWool } from "./owls/owls";
 import { Shower, sortPost } from "./eve/eve";
@@ -37,8 +38,6 @@ import { Drift, Lights, Snow } from "./eve/weather";
 import { DailyPigeon, Margin, MARGINS, nox, Snitch, Sorted, Sorting, useSpells } from "./eve/eggs";
 import { POST } from "./eve/flung";
 
-const REPO = "https://github.com/dhruxvsharma/hedwig-at-home";
-const INSTALL = "npx shadcn@latest add https://raw.githubusercontent.com/dhruxvsharma/hedwig-at-home/main/public/r/hedwig-at-home.json";
 const away = { target: "_blank", rel: "noopener noreferrer" };
 
 /** Each paper, the colour the page borrows from it, and what to say about it. */
@@ -855,41 +854,6 @@ function Portrait({ bird, at, left = false, sound }: { bird: HedwigAtHomeBird; a
   );
 }
 
-/* --------------------------------------------------------------------- api */
-
-const PROPS: [string, string, string, string][] = [
-  ["children", "ReactNode", "“Invite a teammate”", "Written on the envelope, by hand. It names the button, too."],
-  ["onSend", "() => void | Promise", "–", "Sends the invite. Return a promise and the pigeon waits on it: home when it resolves, back to sender if it rejects."],
-  ["status", "“idle” | “sent” | “accepted” | “returned”", "–", "Set it yourself when the answer comes later, from a webhook or a reload."],
-  ["sentLabel", "ReactNode", "“On its way”", "Written on the slip that’s left behind while the pigeon’s away."],
-  ["acceptedLabel", "ReactNode", "“They’re in”", "Written on the card inside, when it’s accepted."],
-  ["returnedLabel", "ReactNode", "“Return to sender”", "Stamped across the envelope when it comes back unopened."],
-  ["smallPrint", "{ invite, sent, accepted }", "–", "The small line under each. An empty string leaves one off."],
-  ["resetAfter", "number", "4200", "Milliseconds before a fresh letter is turned over. 0 keeps the reply."],
-  ["paper", "“ivory” | “parchment” | “bluebell” | “umber” | “midnight”", "“ivory”", "The stationery: paper, ornament, ink, wax and lining, and the bird that suits it."],
-  ["bird", "“blue” | “red” | “white” | “brown” | “green” | “snowy” | “scruffy” | “tiny” | “posh” | “ember”", "from paper", "Send a different pigeon. The last five have opinions, and glasses."],
-  ["sound", "boolean", "false", "Plays the paper, the wax, the wings and the coo."],
-  ["onDepart", "() => void", "–", "The pigeon has left with the letter."],
-  ["onArrive", "(status) => void", "–", "The pigeon is back, and the reply is open."],
-];
-
-const CODE = `<HedwigAtHome
-  sound
-  onSend={() => invite(email)}
-  onArrive={(status) => refresh()}
->
-  Invite a teammate
-</HedwigAtHome>`;
-
-const NOTES = [
-                ["It has a mind of its own", "It preens, stretches a wing, strolls along the edge, pecks at crumbs, and stands on one leg for no reason. Leave it alone and it nods off."],
-                ["And it has moods", "Hover the letter and it can’t keep its feet still. Prod it once and it jumps. Twice and it pecks back. Three times and it turns its back on you. None of that sends the letter."],
-                ["Keyboard and screen readers", "It’s a real button. Focus it and the pigeon gets ready to go. What happens to the invite is announced as text."],
-                ["Reduced motion", "Nothing flies. The letter goes, the letter comes back, and the pigeon stays to look pleased about it."],
-                ["Long waits", "The slip can lie there for days. Set status to sent on load, then accepted when it’s true, and the pigeon flies in."],
-                ["Room to fly", "It’s 100px tall and at least 252px wide. Leave about 150px clear above it, for the wings."],
-              ];
-
 /* -------------------------------------------------------------------- page */
 
 /**
@@ -990,7 +954,7 @@ export function App() {
             {!owls && <h1 className="text-[clamp(40px,8vw,60px)] leading-none font-semibold tracking-[-0.045em]">Hedwig at Home</h1>}
             <p className="mt-5 text-[18px] leading-relaxed text-pretty text-subtle">“Can we get Hedwig?” {owls && <br className="sm:hidden" />}“We have Hedwig at home.”</p>
             <p className="mt-2 max-w-[50ch] text-[18px] leading-relaxed text-pretty text-muted">
-              A button for inviting a teammate. Press it and {owls ? "an owl" : "a pigeon"} kicks the envelope over, rides the flap shut, stamps on the wax and hauls it away. When they say yes, <span className="text-foreground">it flies home to tell you.</span>
+              A React button for inviting a teammate. Press it and {owls ? "an owl" : "a pigeon"} kicks the envelope over, rides the flap shut, stamps on the wax and hauls it away. When they say yes, <span className="text-foreground">it flies home to tell you.</span>
             </p>
             <div className="mt-8">
               {owls ? <Geminio text={INSTALL} /> : <Command text={INSTALL} />}
@@ -1090,10 +1054,13 @@ export function App() {
         <footer className="flex flex-wrap items-center justify-between gap-4 px-6 py-10 text-[13.5px] text-subtle sm:px-12">
           <p>
             Designed and built by{" "}
-            <a className="font-medium text-foreground underline decoration-line underline-offset-4 hover:decoration-current" href="https://x.com/dhruxvsharma" {...away}>
+            <a className="font-medium text-foreground underline decoration-line underline-offset-4 hover:decoration-current" href={ME.x} {...away}>
               Dhruv Sharma
             </a>
           </p>
+          <a className="underline decoration-line underline-offset-4 hover:text-foreground hover:decoration-current" href={ME.home} {...away}>
+            More of my work
+          </a>
         </footer>
         )}
         {owls && (

@@ -5,9 +5,9 @@ import { calm } from "./eve/store";
 import owl from "./nav-owl.webp";
 import pigeon from "./nav-pigeon.webp";
 import { Drop } from "./bar-drop";
+import { REPO } from "./words";
 import "./bar.css";
 
-const REPO = "https://github.com/dhruxvsharma/hedwig-at-home";
 
 /* Three small things that show you how they are, rather than telling you. */
 const Sound = () => (
